@@ -1,11 +1,11 @@
 // main.js — landing de resultados: explorador reactivo de los dos modelos, alimentado por modelos/*.csv
-import './estilos.css';
 import { cargarModelos, ARCHIVOS } from './datos.js';
 import { crearMapa } from '../motor/mapa3d.js';
 import { geo, NOMBRE, CODIGOS, mezclar, esc } from '../motor/core.js';
+import { esOscuro, fijarTema, alCambiarSistema } from './tema.js';
 
 // ---------- Íconos Phosphor (regular) ----------
-const iconos = import.meta.glob('/node_modules/@phosphor-icons/core/assets/regular/{arrow-right,caret-left,caret-right,play,pause,target,calendar,scales,arrows-left-right,check-circle,database,tree-structure,trend-up,warning,download-simple,x,info}.svg', { query: '?raw', import: 'default', eager: true });
+const iconos = import.meta.glob('/node_modules/@phosphor-icons/core/assets/regular/{sun,moon,arrow-right,caret-left,caret-right,play,pause,target,calendar,scales,arrows-left-right,check-circle,database,tree-structure,trend-up,warning,download-simple,x,info}.svg', { query: '?raw', import: 'default', eager: true });
 const icono = (n) => iconos[`/node_modules/@phosphor-icons/core/assets/regular/${n}.svg`] ?? '';
 const ponerIconos = (raiz = document) => raiz.querySelectorAll('i[data-icon]').forEach((i) => { if (!i.innerHTML) i.innerHTML = icono(i.dataset.icon); });
 ponerIconos();
@@ -15,10 +15,15 @@ const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ORIGEN = { registro: 'Registro', prueba: 'Prueba del modelo', proyeccion: 'Proyección (techo)' };
 // Cada modelo nombra su proyección: el conteo es un techo; la distribución, un escenario.
 const origen = (m, a) => (a.origen === 'proyeccion' && m.etiquetaProy) || ORIGEN[a.origen];
-const SEC = ['#e6f4f1', '#a7dccf', '#4db3a2', '#0f766e', '#0b4a45'];
-const GANA = ['#e6f4f1', '#7cc8b8', '#0f766e'];
-const PIERDE = ['#fde3d3', '#f09a6b', '#c2410c'];
-const PROY = ['#fdf0dc', '#f3c27c', '#d97706', '#b45309', '#7c3a06'];
+// Rampas de color: en modo oscuro lo bajo es oscuro y lo alto brilla; el modo se lee al cargar.
+const OSCURO = esOscuro();
+// Al cambiar de tema se recarga para recolorear el mapa 3D; se guarda dónde estaba la persona.
+const recargar = () => { try { sessionStorage.setItem('scrollTema', String(scrollY)); } catch { /* nada */ } location.reload(); };
+addEventListener('tema', recargar); alCambiarSistema(recargar);
+const SEC = OSCURO ? ['#10302c', '#17504a', '#1f7a70', '#34b3a3', '#8ff0dd'] : ['#e6f4f1', '#a7dccf', '#4db3a2', '#0f766e', '#0b4a45'];
+const GANA = OSCURO ? ['#292524', '#1f7a70', '#5eead4'] : ['#e6f4f1', '#7cc8b8', '#0f766e'];
+const PIERDE = OSCURO ? ['#292524', '#b45f2c', '#fb923c'] : ['#fde3d3', '#f09a6b', '#c2410c'];
+const PROY = OSCURO ? ['#33240d', '#7a4a10', '#c27410', '#f59e0b', '#fde68a'] : ['#fdf0dc', '#f3c27c', '#d97706', '#b45309', '#7c3a06'];
 
 // Números en es-CL con signo menos tipográfico (sin guiones en el texto).
 const fmtNum = (x, d = 0, signo = false) => x.toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d, signDisplay: signo ? 'exceptZero' : 'auto' }).replace('-', '−');
@@ -64,13 +69,35 @@ const obsNav = new IntersectionObserver((ents) => ents.forEach((en) => {
   enlaces.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === `#${en.target.id}`)));
   if (!sobreNav) ponerIndicador(enlaceActual(), 0, true);
 }), { rootMargin: '-45% 0px -50% 0px' });
-['explorar', 'impacto', 'modelos', 'evidencia', 'preguntas'].forEach((id) => obsNav.observe(document.getElementById(id)));
+['inicio', 'impacto', 'explorar', 'modelos', 'evidencia', 'preguntas'].forEach((id) => obsNav.observe(document.getElementById(id)));
+
+// Botón de modo claro/oscuro
+const temaBtn = $('.nav-tema');
+function pintarTema() {
+  const o = esOscuro();
+  temaBtn.innerHTML = icono(o ? 'sun' : 'moon');
+  temaBtn.setAttribute('aria-label', o ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+}
+temaBtn.addEventListener('click', () => { fijarTema(!esOscuro()); pintarTema(); });
+pintarTema();
 
 // ---------- Revelado de secciones (una vez) ----------
 const obsRev = new IntersectionObserver((ents) => ents.forEach((en) => {
   if (en.isIntersecting) { en.target.classList.add('revelado'); obsRev.unobserve(en.target); }
 }), { threshold: 0.08 });
 document.querySelectorAll('.revelar').forEach((s) => obsRev.observe(s));
+
+// ---------- Foco de luz que sigue al cursor en las tarjetas ----------
+const focos = document.querySelectorAll('.bento-problema, .beneficios .tarjeta, .evidencia-grilla > .tarjeta, .pasos li, .cierre-caja');
+focos.forEach((el) => {
+  el.classList.add('foco');
+  if (reducido) return;
+  el.addEventListener('pointermove', (e) => {
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    el.style.setProperty('--my', `${e.clientY - r.top}px`);
+  });
+});
 
 // ---------- Cuenta animada ----------
 function contar(el, hasta, f) {
@@ -93,29 +120,9 @@ catch (err) {
   const e = $('[data-error]');
   e.hidden = false;
   e.textContent = `No se pudieron leer los resultados: ${err.message}. Revisa que la carpeta modelos esté publicada junto a esta página y recarga.`;
-  $('[data-prueba]').textContent = '';
   throw err;
 }
 const [CONTEO, DISTRIB] = D.modelos;
-
-// Prueba social del hero: el skill real del conteo
-$('[data-prueba]').innerHTML = `<i data-icon>${icono('check-circle')}</i><span>Skill <b class="num">${fmtNum(CONTEO.skill[2023], 3, true)}</b> frente a repetir el año anterior en la prueba 2023 del modelo de conteo</span>`;
-
-// Hero visual: RM frente al resto, 2023 (dato real) y 2028 (techo)
-{
-  const total = (m) => [...m.values()].reduce((s, x) => s + x, 0);
-  const obs23 = new Map([...CONTEO.anios.find((a) => a.anio === 2023).valores].map(([c, x]) => [c, x.obs]));
-  const p28 = CONTEO.anios.at(-1);
-  const fila = (titulo, m, clase) => {
-    const t = total(m), rm = m.get(13) / t;
-    return `<div class="hv-fila ${clase}"><div class="hv-cab"><span class="title-4">${titulo}</span><span class="hv-total num">${fmtNum(t)}</span></div>
-      <div class="hv-barra" role="img" aria-label="${titulo}: Región Metropolitana ${fmtNum(rm * 100, 1)} %, resto ${fmtNum((1 - rm) * 100, 1)} %">
-        <span class="rm caption-3" style="width:${(rm * 100).toFixed(1)}%">RM ${fmtNum(rm * 100, 1)} %</span>
-        <span class="resto caption-3" style="width:${((1 - rm) * 100).toFixed(1)}%;animation-delay:.15s">Resto ${fmtNum((1 - rm) * 100, 1)} %</span></div></div>`;
-  };
-  $('[data-hero-visual]').innerHTML = fila('2023 · dato registrado', obs23, '') + fila(`${p28.anio} · proyección techo`, new Map([...p28.valores].map(([c, x]) => [c, x.v])), 'proy');
-  $('[data-hero-nota]').textContent = 'Personas inmigrantes estimadas por el modelo de conteo. La cifra de 2028 supone condiciones promedio de 2021 a 2023.';
-}
 
 // ---------- Estado del explorador ----------
 const est = { m: CONTEO, i: CONTEO.anios.findIndex((a) => a.origen === 'prueba'), sel: null, play: null, foco: null };
@@ -139,7 +146,7 @@ let ultimoClic = null;
 $('.escena canvas').addEventListener('pointerdown', (e) => (ultimoClic = e));
 const mapa = crearMapa({
   canvas: $('.escena canvas'), capaEtiquetas: $('.escena .capa'), geo,
-  tema: { material: 'solido', borde: { color: '#1c1917', opacidad: 0.35 }, orientacion: 'vertical', escalaAltura: 4.2, sinDato: '#e7e5e4',
+  tema: { material: 'solido', borde: { color: OSCURO ? '#f5f5f4' : '#1c1917', opacidad: OSCURO ? 0.3 : 0.35 }, orientacion: 'vertical', escalaAltura: 4.2, sinDato: OSCURO ? '#2e2a27' : '#e7e5e4',
     inclinacion: { horizontal: [0.78, 0.62], vertical: [0.9, 0.44] } },
   alSeleccionar: (c) => seleccionar(c && c === est.sel ? null : c),
   alHover: (c, pos) => { rotular(c, pos); enfocar(c); }
@@ -373,3 +380,9 @@ $('[data-descargas]').innerHTML = Object.entries(ARCHIVOS).map(([k, r]) => `<li>
 
 render(true);
 mapa.vista('general', 0);
+
+// Tras cambiar de tema la página se recarga: vuelve a donde estaba la persona
+try {
+  const y = Number(sessionStorage.getItem('scrollTema'));
+  if (y) { sessionStorage.removeItem('scrollTema'); setTimeout(() => scrollTo({ top: y, behavior: 'instant' }), 150); }
+} catch { /* nada */ }

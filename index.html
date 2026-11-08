@@ -9,63 +9,108 @@
   <meta property="og:description" content="Conteo por región con Random Forest y redistribución con Gradient Boosting, validados contra la persistencia. Proyección por región hasta 2028." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
-  <meta name="theme-color" content="#fafaf9" />
+  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M14 6h4v4h-2v6h3v4h-3v6h-2z' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/resultados/estilos.css" />
+  <link rel="stylesheet" href="/src/hero/testimonios.css" />
+  <script>try{var t=localStorage.getItem('tema');if(t==='claro'||t==='oscuro')document.documentElement.dataset.tema=t}catch(e){}</script>
 </head>
 <body>
   <a class="saltar button-sm" href="#contenido">Saltar al contenido</a>
 
   <header class="nav-caja">
     <nav class="nav" aria-label="Secciones">
-      <a class="nav-marca title-4" href="#inicio">TT1 · Migración</a>
       <ul class="nav-links">
+        <li><a class="title-4" href="#inicio">Inicio</a></li>
+        <li><a class="title-4" href="#impacto">Problema</a></li>
         <li><a class="title-4" href="#explorar">Explorar</a></li>
-        <li><a class="title-4" href="#impacto">Para qué sirve</a></li>
         <li><a class="title-4" href="#modelos">Cómo funciona</a></li>
         <li><a class="title-4" href="#evidencia">Evidencia</a></li>
         <li><a class="title-4" href="#preguntas">Preguntas</a></li>
         <li><a class="title-4" href="./vuelo.html">Recorrido</a></li>
       </ul>
+      <button class="nav-tema" type="button" aria-label="Cambiar a modo oscuro"></button>
       <button class="nav-menu" type="button" aria-expanded="false" aria-controls="panel-menu" aria-label="Abrir menú"><span></span><span></span></button>
     </nav>
   </header>
   <div class="panel-menu" id="panel-menu" hidden>
     <ul>
-      <li style="--i:0"><a class="heading-4" href="#explorar">Explorar</a></li>
-      <li style="--i:1"><a class="heading-4" href="#impacto">Para qué sirve</a></li>
-      <li style="--i:2"><a class="heading-4" href="#modelos">Cómo funciona</a></li>
-      <li style="--i:3"><a class="heading-4" href="#evidencia">Evidencia</a></li>
-      <li style="--i:4"><a class="heading-4" href="#preguntas">Preguntas</a></li>
-      <li style="--i:5"><a class="heading-4" href="./vuelo.html">Recorrido por Chile</a></li>
+      <li style="--i:0"><a class="heading-4" href="#inicio">Inicio</a></li>
+      <li style="--i:1"><a class="heading-4" href="#impacto">Problema</a></li>
+      <li style="--i:2"><a class="heading-4" href="#explorar">Explorar</a></li>
+      <li style="--i:3"><a class="heading-4" href="#modelos">Cómo funciona</a></li>
+      <li style="--i:4"><a class="heading-4" href="#evidencia">Evidencia</a></li>
+      <li style="--i:5"><a class="heading-4" href="#preguntas">Preguntas</a></li>
+      <li style="--i:6"><a class="heading-4" href="./vuelo.html">Recorrido por Chile</a></li>
     </ul>
   </div>
 
   <main id="contenido">
-    <!-- Hero -->
-    <section class="hero envoltura" id="inicio" aria-labelledby="titulo">
-      <div class="hero-texto">
-        <p class="sello caption-3"><i data-icon="target"></i>Trabajo de Título · 16 regiones de Chile</p>
-        <h1 class="heading-1 degradado" id="titulo">Modelos de predicción de conteo <br />y distribución de inmigrantes</h1>
-        <p class="hero-bajada body-3">Dos modelos de aprendizaje automático estiman cuántas personas inmigrantes viven en cada región y cómo cambia su reparto en el total nacional. Cada cifra indica si es dato registrado, prueba del modelo o proyección.</p>
-        <div class="hero-acciones">
-          <a class="boton boton-primario button-md" href="#explorar">Explorar las predicciones <i data-icon="arrow-right"></i></a>
-        </div>
-        <p class="hero-prueba caption-2" data-prueba><span class="esqueleto" style="width:280px"></span></p>
+    <!-- Hero: testimonios sobre el globo -->
+    <div class="hero-testimonios" id="inicio">
+    <section class="tg" data-tg aria-labelledby="tg-titulo">
+      <div class="tg-globo" data-escena>
+        <canvas data-globo aria-hidden="true"></canvas>
+        <div class="tg-pines" data-pines></div>
       </div>
-      <figure class="hero-visual tarjeta" aria-labelledby="hv-titulo">
-        <figcaption>
-          <p class="title-4" id="hv-titulo">Población inmigrante estimada</p>
-          <p class="caption-2 tenue">Región Metropolitana frente al resto del país</p>
-        </figcaption>
-        <div class="hv-filas" data-hero-visual>
-          <div class="esqueleto" style="height:72px"></div>
-          <div class="esqueleto" style="height:72px"></div>
+
+      <div class="tg-texto">
+        <p class="tg-sobre">Confianza en cada región</p>
+        <h1 id="tg-titulo">Modelo de predicción de distribución de inmigrantes</h1>
+        <ul class="tg-datos" aria-label="Resumen">
+          <li><b>2</b> modelos</li>
+          <li class="tg-prom"><span class="tg-estrella" aria-hidden="true">★</span><b>5</b> estrellas<span class="tg-sr"> de puntaje</span></li>
+          <li><b>16</b> regiones</li>
+          <li><a class="tg-boton" href="./#explorar">Explorar los modelos <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" /></svg></a></li>
+        </ul>
+
+        <article class="tg-tarjeta" data-tarjeta aria-live="polite">
+          <div class="tg-tarjeta-cab">
+            <span class="tg-comillas" aria-hidden="true">“</span>
+            <span class="tg-estr" aria-label="5 estrellas">★★★★★</span>
+            <span class="tg-nav">
+              <button type="button" data-prev aria-label="Testimonio anterior"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg></button>
+              <span data-cuenta class="tg-cuenta">1 / 7</span>
+              <button type="button" data-sig aria-label="Testimonio siguiente"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" /></svg></button>
+            </span>
+          </div>
+          <p class="tg-cita" data-cita></p>
+          <div class="tg-autor">
+            <span class="tg-avatar" data-avatar></span>
+            <span class="tg-quien"><b data-nombre></b><span data-cargo></span></span>
+            <span class="tg-lugar" data-lugar></span>
+          </div>
+        </article>
+        <p class="tg-aviso">Testimonios de ejemplo para probar el diseño: nombres y frases ficticios. Reemplázalos por reseñas reales antes de publicar.</p>
+      </div>
+
+      <svg class="tg-linea" data-linea aria-hidden="true"><line data-l1 x1="0" y1="0" x2="0" y2="0" /><circle data-l2 r="4" cx="0" cy="0" /></svg>
+    </section>
+    </div>
+
+    <!-- Problema y beneficios -->
+    <section class="impacto envoltura revelar" id="impacto" aria-labelledby="t-impacto">
+      <div class="bento">
+        <article class="bento-problema">
+          <p class="bento-etiqueta" aria-hidden="true"><i data-icon="warning"></i></p>
+          <h2 class="heading-2" id="t-problema">Problema</h2>
+          <p class="body-3">La llegada de personas inmigrantes cambia de un año a otro y no se reparte por igual entre las regiones. Sin cifras anticipadas, los servicios públicos reaccionan tarde: faltan cupos escolares, horas médicas y viviendas cuando la población ya llegó.</p>
+        </article>
+        <div class="bento-cabeza">
+          <h2 class="heading-2" id="t-impacto">Para qué sirve en política pública</h2>
+          <p class="body-3 tenue">Los modelos no reemplazan el juicio de quien decide. Le dan una base común para discutir con cifras.</p>
         </div>
-        <p class="caption-5 tenue" data-hero-nota></p>
-      </figure>
+        <ul class="beneficios">
+          <li class="tarjeta"><i data-icon="calendar"></i><p class="body-3"><b class="body-1">Planificar con años de anticipación.</b> La proyección por región llega hasta 2028, a tiempo para presupuestos y licitaciones.</p></li>
+          <li class="tarjeta"><i data-icon="scales"></i><p class="body-3"><b class="body-1">Comparar regiones con la misma regla.</b> Las 16 regiones se miden con el mismo modelo y una escala fija para todos los años.</p></li>
+          <li class="tarjeta"><i data-icon="arrows-left-right"></i><p class="body-3"><b class="body-1">Ver hacia dónde se mueve el reparto.</b> El modelo de distribución muestra qué regiones ganan o pierden parte del total, no solo cuántas personas hay.</p></li>
+          <li class="tarjeta"><i data-icon="check-circle"></i><p class="body-3"><b class="body-1">Saber cuánto confiar en cada cifra.</b> Cada valor declara si es registro, prueba contra datos reales o proyección.</p></li>
+        </ul>
+      </div>
     </section>
 
     <!-- Explorador -->
@@ -133,24 +178,6 @@
         </div>
       </div>
       <p class="error body-5" data-error hidden role="alert"></p>
-    </section>
-
-    <!-- Problema y beneficios -->
-    <section class="impacto envoltura revelar" id="impacto" aria-labelledby="t-impacto">
-      <div class="seccion-cabeza">
-        <h2 class="heading-2" id="t-problema">Problema</h2>
-        <p class="body-3 tenue">La llegada de personas inmigrantes cambia de un año a otro y no se reparte por igual entre las regiones. Sin cifras anticipadas, los servicios públicos reaccionan tarde: faltan cupos escolares, horas médicas y viviendas cuando la población ya llegó.</p>
-      </div>
-      <div class="seccion-cabeza">
-        <h2 class="heading-2" id="t-impacto">Para qué sirve en política pública</h2>
-        <p class="body-3 tenue">Los modelos no reemplazan el juicio de quien decide. Le dan una base común para discutir con cifras.</p>
-      </div>
-      <ul class="beneficios">
-        <li><i data-icon="calendar"></i><p class="body-3"><b class="body-1">Planificar con años de anticipación.</b> La proyección por región llega hasta 2028, a tiempo para presupuestos y licitaciones.</p></li>
-        <li><i data-icon="scales"></i><p class="body-3"><b class="body-1">Comparar regiones con la misma regla.</b> Las 16 regiones se miden con el mismo modelo y una escala fija para todos los años.</p></li>
-        <li><i data-icon="arrows-left-right"></i><p class="body-3"><b class="body-1">Ver hacia dónde se mueve el reparto.</b> El modelo de distribución muestra qué regiones ganan o pierden parte del total, no solo cuántas personas hay.</p></li>
-        <li><i data-icon="check-circle"></i><p class="body-3"><b class="body-1">Saber cuánto confiar en cada cifra.</b> Cada valor declara si es registro, prueba contra datos reales o proyección.</p></li>
-      </ul>
     </section>
 
     <!-- Cómo funciona -->
@@ -233,5 +260,6 @@
     </ul>
   </footer>
   <script type="module" src="/src/resultados/main.js"></script>
+  <script type="module" src="/src/hero/testimonios.js"></script>
 </body>
 </html>

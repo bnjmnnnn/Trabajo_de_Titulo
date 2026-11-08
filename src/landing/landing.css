@@ -53,3 +53,9 @@
   .ld-coord { display: none; }
   .ld-nota { left: 20px; right: 20px; bottom: 16px; text-align: center; }
 }
+
+/* Intro de la portada: el globo cubre la página y la barra del index queda encima */
+html.intro-activa, html.intro-activa body { overflow: hidden; }
+html.intro-activa .nav-caja { z-index: 60; }
+html.intro-activa .nav { background: rgba(250, 250, 249, .94); box-shadow: 0 8px 32px rgba(3, 8, 20, .5); }
+.ld-cab { top: clamp(88px, 14vh, 120px); }

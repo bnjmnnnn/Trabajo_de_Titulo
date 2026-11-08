@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Prueba · Globo con datos</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <main class="pg" aria-labelledby="pg-titulo">
+    <section class="pg-panel">
+      <a class="pg-volver" href="./">← Ir a los resultados</a>
+      <p class="pg-sello"><span class="pg-punto"></span>Dato registrado 2023 · 16 regiones</p>
+      <h1 id="pg-titulo">Del mundo a cada región de Chile</h1>
+      <p class="pg-bajada">El globo gira, baja hasta Chile y cada región se colorea con la población inmigrante registrada. Pasa el cursor por el mapa o por la lista: se iluminan juntos.</p>
+
+      <div class="pg-tarjeta">
+        <div class="pg-cab"><span>Región</span><span>Personas inmigrantes</span></div>
+        <ol class="pg-lista" data-lista aria-label="Regiones ordenadas por población inmigrante"></ol>
+      </div>
+      <div class="pg-acciones">
+        <button class="pg-chip" type="button" data-repetir>Repetir la animación</button>
+        <span class="pg-nota">Arrastra el globo para girarlo.</span>
+      </div>
+    </section>
+
+    <section class="pg-escena" aria-label="Globo terráqueo con las regiones de Chile">
+      <canvas data-globo></canvas>
+      <div class="pg-tip" data-tip hidden role="status"></div>
+      <p class="pg-leyenda" data-leyenda aria-hidden="true"><span>Menos</span><i></i><span>Más</span></p>
+    </section>
+  </main>
+  <p class="pg-error" data-error hidden role="alert"></p>
+  <script type="module" src="/src/prueba/globo.js"></script>
+</body>
+</html>

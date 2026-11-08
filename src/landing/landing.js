@@ -19,7 +19,7 @@ export const TRABAJO = {
 
 const VIENTO = ['#2f5f9e', '#3f8fb0', '#6cc3b4', '#cfe9c8', '#f5e9b0', '#f3b562'];
 
-export function montarLanding(raiz, { alEmpezar }) {
+export function montarLanding(raiz, { alEmpezar, etiqueta = 'Empezar recorrido' }) {
   raiz.innerHTML = `
   <section class="ld" aria-labelledby="ld-titulo">
     <canvas class="ld-globo" aria-hidden="true"></canvas>
@@ -30,7 +30,7 @@ export function montarLanding(raiz, { alEmpezar }) {
     </header>
     <div class="ld-accion">
       <button type="button" class="ld-empezar">
-        <span>Empezar recorrido</span>
+        <span>${etiqueta}</span>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" /></svg>
       </button>
       <p class="ld-ayuda">Arrastra para girar el globo</p>
@@ -189,7 +189,7 @@ export function montarLanding(raiz, { alEmpezar }) {
   medir(); addEventListener('resize', medir);
   requestAnimationFrame(cuadro);
 
-  $('.ld-empezar').addEventListener('click', () => {
+  const empezar = () => {
     if (transicion) return;
     raiz.querySelector('.ld').classList.add('saliendo');
     alEmpezar({
@@ -205,6 +205,7 @@ export function montarLanding(raiz, { alEmpezar }) {
       },
       cerrar() { vivo = false; raiz.querySelector('.ld')?.classList.add('fuera'); setTimeout(() => raiz.remove(), 900); }
     });
-  });
-  return { destruir() { vivo = false; removeEventListener('resize', medir); raiz.innerHTML = ''; } };
+  };
+  $('.ld-empezar').addEventListener('click', empezar);
+  return { empezar, destruir() { vivo = false; removeEventListener('resize', medir); raiz.innerHTML = ''; } };
 }
