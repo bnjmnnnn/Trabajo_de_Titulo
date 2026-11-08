@@ -28,8 +28,8 @@ export default defineConfig(({ mode }) => ({
   plugins: mode === 'single' ? [viteSingleFile(), servirModelos()] : [servirModelos()],
   build: {
     outDir: mode === 'single' ? 'dist-single' : 'dist', chunkSizeWarningLimit: 1200,
-    // El modo de un solo archivo publica solo la portada (index.html); el build normal publica también las otras páginas.
-    rollupOptions: mode === 'single' ? {} : { input: { main: 'index.html', pliego: 'pliego.html', globo: 'globo.html', vuelo: 'vuelo.html' } }
+    // Se publica solo la portada (index.html); los prototipos viven en prototipos/ (ignorada por git).
+    rollupOptions: {}
   },
   server: { host: '127.0.0.1', port: 5173 }
 }));

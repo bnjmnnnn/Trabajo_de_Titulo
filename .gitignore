@@ -5,3 +5,5 @@ __pycache__/
 .claude/
 videos/*/renders/
 videos/*/.hyperframes/
+# Prototipos y material de exploración (no se publican)
+prototipos/
