@@ -3,31 +3,24 @@
 Sitio del Trabajo de Título: presenta los resultados de dos modelos que estiman la población inmigrante
 por región en Chile, para la comisión y para quienes diseñan política pública.
 
-## Páginas
+## Página
 | Página | Qué es |
 | :-- | :-- |
-| `index.html` | **Portada.** Explorador reactivo de los dos modelos (conteo y distribución) por año, con mapa 3D, ranking, cifras clave y detalle por región; evidencia, cómo funciona y preguntas frecuentes. |
-| `vuelo.html` | Recorrido scrubbeado por scroll de norte a sur (motor scroll-world), con clips renderizados con HyperFrames en `videos/vuelo-chile/`. |
-| `pliego.html` | Propuesta alternativa con estética de Lira Popular. |
-| `globo.html` | Diseño anterior (globo nocturno y mapa tipo pronóstico), conservado como referencia. `?p=2` abre el mapa directo. |
+| `index.html` | Portada con hero de testimonios sobre un globo, barra flotante con modo claro/oscuro y el explorador reactivo de los dos modelos (conteo y distribución) por año: mapa 3D, ranking, cifras clave y detalle por región; además problema y utilidad, cómo funciona, evidencia y preguntas frecuentes. |
+
+Los testimonios del hero son de ejemplo (ficticios); hay que reemplazarlos por reseñas reales antes de publicar
+(`src/hero/testimonios.js`).
 
 ## Datos
-La portada y el recorrido leen en vivo los CSV de `modelos/` (ver `modelos/README.md`). Si se reentrenan los
+La portada lee en vivo los CSV de `modelos/` (ver `modelos/README.md`). Si se reentrenan los
 modelos y se reemplazan esos archivos, la página muestra los nuevos resultados sin cambiar código.
 El build copia los CSV y JSON a `dist/modelos/` y además guarda una copia de respaldo dentro del JavaScript,
 que se usa solo si la página no puede pedir los archivos (por ejemplo, el build de un solo archivo).
 
-El video del recorrido sí hay que regenerarlo cuando cambian los datos:
-```bash
-node videos/vuelo-chile/generar-datos.mjs
-cd videos/vuelo-chile && npm run render -- -o renders/vuelo.mp4 --quality delivery
-cd ../.. && node videos/vuelo-chile/cortar.mjs videos/vuelo-chile/renders/vuelo.mp4
-```
-
 ## Comandos
 ```bash
 npm run dev           # desarrollo en http://127.0.0.1:5173
-npm run build         # dist/ con todas las páginas, los CSV y los clips
+npm run build         # dist/ con la portada y los CSV de los modelos
 npm run build:single  # dist-single/index.html autocontenido (solo la portada)
 ```
 

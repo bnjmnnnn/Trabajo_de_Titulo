@@ -23,7 +23,7 @@ qué es prueba del modelo y qué es proyección. Comparar regiones y modelos sin
 - Siempre distinguir registro / prueba / proyección; la proyección es un techo.
 - Tema social: tratar a las personas como personas, no como "flujos" amenazantes.
 - Stack: Vite + JS vanilla + Three.js + d3-geo. Sin framework.
-- La propuesta actual (globo + mapa Pronóstico) se conserva intacta; las propuestas nuevas viven aparte.
+- Los prototipos y diseños anteriores no forman parte del repositorio (viven en `prototipos/`, ignorada por git).
 
 ## Tono pedido
 Expresivo y audaz: debe impresionar al primer vistazo, con movimiento y reactividad, sin caer en el look

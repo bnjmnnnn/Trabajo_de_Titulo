@@ -1,9 +1,8 @@
 # DESIGN — Modelos de predicción de conteo y distribución de inmigrantes
 
-Sistema visual de la portada (`index.html`) y del recorrido (`vuelo.html`), construido con la skill
-`landing-page-design`. La fuente de verdad es el código: `src/resultados/estilos.css`, `src/resultados/main.js`,
-`src/vuelo/*`, `videos/vuelo-chile/index.html`. El diseño anterior (globo nocturno + mapa tipo pronóstico)
-sigue en `globo.html` y no forma parte de este sistema.
+Sistema visual de la portada (`index.html`), construido con la skill `landing-page-design`. La fuente de verdad
+es el código: `src/resultados/estilos.css`, `src/resultados/main.js` y `src/hero/testimonios.*`. Sigue la preferencia
+de modo claro u oscuro del sistema y la persona puede cambiarla con el botón de la barra.
 
 ## Idea
 Un informe de resultados que se explora, no un dashboard: una pregunta por modelo, el año como control
@@ -37,7 +36,6 @@ con la fórmula radio exterior menos separación. Botones principales 8 × 12 px
 - **Mapa 3D** (motor `src/motor/mapa3d.js`) con encuadres por zona y detalle al hacer clic.
 - **Ranking** de 16 filas que se reordenan con `transform`; barra centrada cuando hay valores negativos.
 - **Frase grande** que se activa palabra por palabra al hacer scroll.
-- **Recorrido**: motor scroll-world sobre clips de HyperFrames; texto calculado de los CSV.
 
 ## Movimiento
 Curva `cubic-bezier(.22, 1, .36, 1)`, 500 ms para posición y 300 ms para color. Revelado de secciones con
