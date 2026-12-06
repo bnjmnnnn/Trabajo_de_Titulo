@@ -7,3 +7,6 @@ videos/*/renders/
 videos/*/.hyperframes/
 # Prototipos y material de exploración (no se publican)
 prototipos/
+# Notas de trabajo para asistentes de IA: son personales, no del proyecto
+CLAUDE.md
+AGENTS.md
