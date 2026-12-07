@@ -36,11 +36,20 @@ async function leer(ruta) {
 }
 const ine = (f) => CODREGEO_A_INE[Number(f.CODREGEO)];
 
+// Números en es-CL con signo menos tipográfico (sin guiones en el texto).
+export const fmtNum = (x, d = 0, signo = false) => x.toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d, signDisplay: signo ? 'exceptZero' : 'auto' }).replace('-', '−');
+// Suma de un campo (v u obs) sobre los valores de un año: Map(ine → {v, obs?}).
+export const sumar = (valores, k = 'v') => [...valores.values()].reduce((s, x) => s + x[k], 0);
+
 /**
  * Devuelve los dos modelos con la misma forma:
  * { id, nombre, unidad, escala, anios: [{anio, origen, valores: Map(ine → {v, obs?})}], skill: {anio: s} }
+ * Los archivos se leen una sola vez: el explorador y el hero comparten la misma promesa.
  */
-export async function cargarModelos() {
+let carga;
+export const cargarModelos = () => (carga ??= leerModelos());
+
+async function leerModelos() {
   const [cp, cy, cm, gp, gm, g5, gy] = await Promise.all(Object.values(RUTAS).map(leer));
 
   // ---- Conteo · Random Forest (personas) ----
@@ -91,7 +100,7 @@ export async function cargarModelos() {
   const final23 = g5.find((f) => f.anio_test === '2023');
   if (final23) compGb.push({ modelo: 'gradient_boosting_5', skill: Number(final23.skill) });
   const pers = gm.find((f) => f.pregunta === 'redistribucion' && f.anio_test === '2023' && f.modelo === '-');
-  const compConteo = cm.filter((f) => f.split === 'test').map((f) => ({ modelo: f.modelo.replace('_conteo', ''), skill: 1 - Number(f.rmse) ** 2 / msePers }));
+  const compConteo = cm.filter((f) => f.split === 'test').map((f) => ({ modelo: f.modelo.replace('_conteo', ''), skill: 1 - Number(f.rmse) ** 2 / msePers, rmse: Number(f.rmse) }));
 
   return { modelos: [conteo, distribucion], comparacion: { conteo: compConteo, distribucion: compGb, persistencia: pers ? Number(pers.skill) : 0 } };
 }

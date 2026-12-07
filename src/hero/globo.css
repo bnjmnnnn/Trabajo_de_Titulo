@@ -1,0 +1,77 @@
+/* Hero: globo con las regiones de Chile y la tarjeta de cifras. Usa los colores y textos de estilos.css. */
+.hero-globo { display: grid; }
+.tg { position: relative; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: center;
+  gap: clamp(16px, 3vw, 64px); padding: var(--s-900) clamp(20px, 5vw, 96px) var(--s-400); background: var(--fondo); overflow: hidden; }
+
+/* Globo */
+.tg-globo { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: min(78vh, 760px); justify-self: center; }
+.tg-globo canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.tg-globo canvas:active { cursor: grabbing; }
+.tg-pines { position: absolute; inset: 0; pointer-events: none; }
+/* El botón mide 20 px; el punto visible, --punto (de 5 a 10 px según el globo; el activo, 1,6 veces y con halo). */
+.tg-pin { position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; cursor: pointer; pointer-events: auto; will-change: transform, opacity; transition: opacity .3s var(--curva); }
+.tg-pin::before { content: ''; position: absolute; inset: calc(50% - var(--punto, 8px) / 2); border-radius: 50%; background: var(--tenue); box-shadow: 0 0 0 2px var(--fondo);
+  transition: transform .3s var(--curva), background-color .3s var(--curva); }
+.tg-pin.on::before { background: var(--texto); transform: scale(1.6); box-shadow: 0 0 0 1.5px var(--fondo), 0 0 0 5px color-mix(in srgb, var(--texto) 22%, transparent); }
+
+/* Texto */
+.tg-texto { display: grid; gap: var(--s-300); align-content: center; min-width: 0; }
+.tg-sobre { color: var(--tenue); font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+.tg h1 { max-width: 20ch; font-size: clamp(2rem, 3.4vw, 3.25rem); line-height: 1.08; font-weight: 600; letter-spacing: -.02em; }
+.tg-datos { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-100) var(--s-300); color: var(--tenue); font-size: 1rem; line-height: 1.5rem; }
+.tg-datos li + li:not(:last-child) { position: relative; }
+.tg-datos li + li:not(:last-child)::before { content: ''; position: absolute; left: -12px; top: 4px; bottom: 4px; width: 1px; background: var(--borde); }
+.tg-datos b { color: var(--texto); font-weight: 600; margin-right: 4px; }
+.tg-boton { display: inline-flex; align-items: center; gap: var(--s-75); min-height: 44px; padding: var(--s-75) var(--s-300); border-radius: var(--r-full);
+  background: var(--texto); color: var(--fondo); font-weight: 600; text-decoration: none; transition: opacity .3s var(--curva); }
+.tg-boton svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--curva); }
+.tg-boton:hover { opacity: .86; }
+.tg-boton:hover svg { transform: translateX(3px); }
+
+/* Tarjeta */
+.tg-tarjeta { display: grid; gap: var(--s-200); padding: var(--s-300); border: 1px solid var(--borde); border-radius: var(--r-2xl); background: var(--superficie); }
+.tg-controles { display: flex; align-items: center; gap: var(--s-75); }
+.tg-controles button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-75); height: 36px; border: 1px solid var(--borde);
+  border-radius: var(--r-full); background: transparent; color: var(--texto); transition: background-color .3s var(--curva); }
+.tg-controles button:hover { background: var(--fondo); }
+.tg-controles svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tg-recorrido { margin-right: auto; padding: 0 var(--s-200) 0 var(--s-100); font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
+.tg-recorrido svg path { fill: currentColor; }
+.tg-flecha { width: 36px; padding: 0; }
+.tg-diapo { display: grid; gap: var(--s-50); }
+.tg-puesto { color: var(--tenue); font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
+.tg-region { font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -.01em; }
+.tg-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--s-200); margin: var(--s-100) 0 0; }
+.tg-cifras div { display: grid; align-content: start; gap: var(--s-25); padding-top: var(--s-100); border-top: 1px solid var(--borde); }
+.tg-cifras dt, .tg-cifras dd { margin: 0; color: var(--tenue); font-size: .875rem; line-height: 1.25rem; }
+.tg-cifras .num { margin-right: var(--s-25); color: var(--texto); font-size: 1.5rem; line-height: 2rem; font-weight: 600; }
+.tg-cifras .proyeccion .num { color: var(--proy); }
+.tg-nota { color: var(--tenue); font-size: .875rem; line-height: 1.25rem; }
+.tg-cambia { animation: aparece .45s var(--curva); }
+@keyframes aparece { from { opacity: 0; transform: translateY(6px); } }
+
+/* Línea que une la tarjeta con la región en el globo */
+.tg-linea { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.tg-linea line { stroke: var(--tenue); stroke-width: 1; opacity: .6; }
+.tg-linea circle { fill: var(--fondo); stroke: var(--tenue); stroke-width: 1.5; }
+
+@media (max-width: 960px) {
+  .tg { grid-template-columns: 1fr; padding-block: var(--s-900) var(--s-400); }
+  .tg-texto { order: 1; }
+  .tg-globo { order: 2; max-width: 520px; }
+  .tg-linea { display: none; }
+}
+@media (max-width: 560px) {
+  .tg-datos li + li:not(:last-child)::before { display: none; } /* al partirse la fila, la raya quedaría suelta */
+  .tg-tarjeta { padding: var(--s-200); }
+  .tg-cifras { gap: var(--s-100); }
+}
+@media (pointer: coarse) {
+  .tg-controles button { height: 44px; }
+  .tg-flecha { width: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-pin, .tg-pin::before, .tg-boton, .tg-boton svg, .tg-controles button { transition-duration: 1ms; }
+  .tg-cambia { animation: none; }
+}

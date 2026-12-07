@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/src/resultados/estilos.css" />
-  <link rel="stylesheet" href="/src/hero/testimonios.css" />
+  <link rel="stylesheet" href="/src/hero/globo.css" />
   <script>try{var t=localStorage.getItem('tema');if(t==='claro'||t==='oscuro')document.documentElement.dataset.tema=t}catch(e){}</script>
 </head>
 <body>
@@ -48,8 +48,8 @@
   </div>
 
   <main id="contenido">
-    <!-- Hero: testimonios sobre el globo -->
-    <div class="hero-testimonios" id="inicio">
+    <!-- Hero: cifras de cada región sobre el globo -->
+    <div class="hero-globo" id="inicio">
     <section class="tg" data-tg aria-labelledby="tg-titulo">
       <div class="tg-globo" data-escena>
         <canvas data-globo aria-hidden="true"></canvas>
@@ -57,33 +57,24 @@
       </div>
 
       <div class="tg-texto">
-        <p class="tg-sobre">Confianza en cada región</p>
-        <h1 id="tg-titulo">Modelo de predicción de distribución de inmigrantes</h1>
+        <p class="tg-sobre">Trabajo de Título</p>
+        <h1 id="tg-titulo">Modelos de predicción de conteo y distribución de personas inmigrantes</h1>
         <ul class="tg-datos" aria-label="Resumen">
           <li><b>2</b> modelos</li>
-          <li class="tg-prom"><span class="tg-estrella" aria-hidden="true">★</span><b>5</b> estrellas<span class="tg-sr"> de puntaje</span></li>
           <li><b>16</b> regiones</li>
+          <li><b data-rango></b></li>
           <li><a class="tg-boton" href="./#explorar">Explorar los modelos <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" /></svg></a></li>
         </ul>
 
-        <article class="tg-tarjeta" data-tarjeta aria-live="polite">
-          <div class="tg-tarjeta-cab">
-            <span class="tg-comillas" aria-hidden="true">“</span>
-            <span class="tg-estr" aria-label="5 estrellas">★★★★★</span>
-            <span class="tg-nav">
-              <button type="button" data-prev aria-label="Testimonio anterior"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg></button>
-              <span data-cuenta class="tg-cuenta">1 / 7</span>
-              <button type="button" data-sig aria-label="Testimonio siguiente"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" /></svg></button>
-            </span>
+        <div class="tg-tarjeta" data-tarjeta role="group" aria-roledescription="carrusel" aria-label="Cifras de cada región">
+          <div class="tg-controles">
+            <button class="tg-recorrido" type="button" data-recorrido></button>
+            <button class="tg-flecha" type="button" data-prev aria-label="Región anterior"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg></button>
+            <button class="tg-flecha" type="button" data-sig aria-label="Región siguiente"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" /></svg></button>
           </div>
-          <p class="tg-cita" data-cita></p>
-          <div class="tg-autor">
-            <span class="tg-avatar" data-avatar></span>
-            <span class="tg-quien"><b data-nombre></b><span data-cargo></span></span>
-            <span class="tg-lugar" data-lugar></span>
-          </div>
-        </article>
-        <p class="tg-aviso">Testimonios de ejemplo para probar el diseño: nombres y frases ficticios. Reemplázalos por reseñas reales antes de publicar.</p>
+          <div class="tg-diapo" data-diapo role="group" aria-roledescription="diapositiva"></div>
+          <p class="tg-nota">El registro es el dato estimado a partir de fuentes oficiales. La proyección supone que se mantienen las condiciones promedio de 2021 a 2023: es un techo, no un pronóstico central.</p>
+        </div>
       </div>
 
       <svg class="tg-linea" data-linea aria-hidden="true"><line data-l1 x1="0" y1="0" x2="0" y2="0" /><circle data-l2 r="4" cx="0" cy="0" /></svg>
@@ -97,16 +88,19 @@
           <p class="bento-etiqueta" aria-hidden="true"><i data-icon="warning"></i></p>
           <h2 class="heading-2" id="t-problema">Problema</h2>
           <p class="body-3">La llegada de personas inmigrantes cambia de un año a otro y no se reparte por igual entre las regiones. Sin cifras anticipadas, los servicios públicos reaccionan tarde: faltan cupos escolares, horas médicas y viviendas cuando la población ya llegó.</p>
+          <p class="body-3" data-problema-cifras></p>
+          <figure class="problema-franja" data-problema-franja></figure>
+          <p class="body-3">Por eso este trabajo estima, región por región, cuántas personas habrá y cómo cambia su parte del total, y prueba cada modelo contra el último año registrado antes de proyectar.</p>
         </article>
         <div class="bento-cabeza">
           <h2 class="heading-2" id="t-impacto">Para qué sirve en política pública</h2>
           <p class="body-3 tenue">Los modelos no reemplazan el juicio de quien decide. Le dan una base común para discutir con cifras.</p>
         </div>
         <ul class="beneficios">
-          <li class="tarjeta"><i data-icon="calendar"></i><p class="body-3"><b class="body-1">Planificar con años de anticipación.</b> La proyección por región llega hasta 2028, a tiempo para presupuestos y licitaciones.</p></li>
-          <li class="tarjeta"><i data-icon="scales"></i><p class="body-3"><b class="body-1">Comparar regiones con la misma regla.</b> Las 16 regiones se miden con el mismo modelo y una escala fija para todos los años.</p></li>
-          <li class="tarjeta"><i data-icon="arrows-left-right"></i><p class="body-3"><b class="body-1">Ver hacia dónde se mueve el reparto.</b> El modelo de distribución muestra qué regiones ganan o pierden parte del total, no solo cuántas personas hay.</p></li>
-          <li class="tarjeta"><i data-icon="check-circle"></i><p class="body-3"><b class="body-1">Saber cuánto confiar en cada cifra.</b> Cada valor declara si es registro, prueba contra datos reales o proyección.</p></li>
+          <li class="tarjeta"><p class="beneficio-dato" data-beneficio="planificar"></p><p class="body-3"><b class="body-1">Planificar con años de anticipación.</b> La proyección por región llega hasta 2028, a tiempo para presupuestos y licitaciones.</p></li>
+          <li class="tarjeta"><p class="beneficio-dato" data-beneficio="comparar"></p><p class="body-3"><b class="body-1">Comparar regiones con la misma regla.</b> Las 16 regiones se miden con el mismo modelo y una escala fija para todos los años.</p></li>
+          <li class="tarjeta"><p class="beneficio-dato" data-beneficio="reparto"></p><p class="body-3"><b class="body-1">Ver hacia dónde se mueve el reparto.</b> El modelo de distribución muestra qué regiones ganan o pierden parte del total, no solo cuántas personas hay.</p></li>
+          <li class="tarjeta"><p class="beneficio-dato" data-beneficio="confiar"></p><p class="body-3"><b class="body-1">Saber cuánto confiar en cada cifra.</b> Cada valor declara si es registro, prueba contra datos reales o proyección.</p></li>
         </ul>
       </div>
     </section>
@@ -132,6 +126,7 @@
             <div class="anios" role="radiogroup" aria-labelledby="lbl-anio" data-anios>
               <span class="anios-pastilla" aria-hidden="true"></span>
             </div>
+            <div class="anios-marcas caption-5" aria-hidden="true" data-marcas></div>
             <button class="boton-icono" type="button" data-paso="1" aria-label="Año siguiente"><i data-icon="caret-right"></i></button>
             <button class="boton boton-secundario button-sm" type="button" data-play aria-pressed="false"><i data-icon="play"></i><span>Recorrer años</span></button>
           </div>
@@ -166,6 +161,7 @@
             <div class="kpi tarjeta"><span class="esqueleto" style="height:56px"></span></div>
           </div>
           <aside class="detalle tarjeta" data-detalle hidden aria-live="polite" aria-label="Detalle de la región"></aside>
+          <p class="detalle-pista caption-2 tenue" data-detalle-pista>Elige una región en el mapa o en el ranking para ver su detalle y cómo cambia año a año.</p>
           <div class="ranking tarjeta">
             <div class="ranking-cabeza">
               <p class="title-3">Ranking de regiones</p>
@@ -230,7 +226,7 @@
         <details><summary class="title-2">¿Qué es el skill y por qué se usa?<i data-icon="caret-right"></i></summary><p class="body-3 tenue">Es la medida de Murphy (1988): uno menos el error cuadrático del modelo dividido por el error de repetir el año anterior. Un valor positivo indica que el modelo predice mejor que suponer que nada cambia, que es la comparación honesta para series cortas.</p></details>
         <details><summary class="title-2">¿Puedo usar la proyección 2028 como cifra oficial?<i data-icon="caret-right"></i></summary><p class="body-3 tenue">No. Es un techo construido con las condiciones promedio de 2021 a 2023. Sirve para dimensionar el escenario de mayor demanda, no como pronóstico central ni como estadística oficial.</p></details>
         <details><summary class="title-2">¿Qué tan confiable es la proyección del modelo de distribución?<i data-icon="caret-right"></i></summary><p class="body-3 tenue">Menos que su prueba. El modelo se validó a un año, en 2022 y 2023, contra datos reales. La proyección 2024 a 2028 encadena sus propias predicciones con las condiciones promedio de 2021 a 2023, el mismo supuesto del conteo. Con condiciones fijas repite casi el mismo cambio cada año, así que muestra hacia dónde va la tendencia actual si nada cambia, no un pronóstico.</p></details>
-        <details><summary class="title-2">¿Por qué la Región Metropolitana domina tanto?<i data-icon="caret-right"></i></summary><p class="body-3 tenue">Concentra la mayor parte de la población inmigrante del país. Por eso el mapa y el ranking usan una escala logarítmica en el conteo: así las diferencias entre las demás regiones también se ven.</p></details>
+        <details><summary class="title-2">¿Por qué la Región Metropolitana domina tanto?<i data-icon="caret-right"></i></summary><p class="body-3 tenue">Concentra la mayor parte de la población inmigrante del país. Por eso, en el conteo, el mapa usa una escala logarítmica: así las diferencias entre las demás regiones también se ven. El ranking, en cambio, muestra barras proporcionales al valor y la parte del total de cada región.</p></details>
         <details><summary class="title-2">¿De dónde salen los datos de esta página?<i data-icon="caret-right"></i></summary><p class="body-3 tenue">Directamente de los archivos CSV que generan los modelos, en la carpeta modelos del proyecto. Si se vuelven a entrenar y se reemplazan esos archivos, la página muestra los nuevos resultados sin cambios de código.</p></details>
         <details><summary class="title-2">¿Qué regiones y territorios incluye?<i data-icon="caret-right"></i></summary><p class="body-3 tenue">Las 16 regiones de Chile. En el mapa se omiten Rapa Nui, Juan Fernández y el Territorio Antártico, pero su valor está incluido en el de la región a la que pertenecen.</p></details>
       </div>
@@ -256,6 +252,6 @@
     </ul>
   </footer>
   <script type="module" src="/src/resultados/main.js"></script>
-  <script type="module" src="/src/hero/testimonios.js"></script>
+  <script type="module" src="/src/hero/globo.js"></script>
 </body>
 </html>
