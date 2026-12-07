@@ -284,6 +284,12 @@ export function crearMapa({ canvas, capaEtiquetas, geo, tema, alSeleccionar, alH
   return {
     actualizar, vista, enfocarRegion, enPantalla, invalidar,
     setMargen(m) { margen = m; aplicarMargen(); invalidar(); },
+    /** Cambia el color de los bordes y el de las regiones sin dato (p. ej., al pasar a modo oscuro). */
+    setColores({ borde, sinDato }) {
+      if (borde) { bordeMat.color.set(borde.color); bordeMat.opacity = borde.opacidad; }
+      if (sinDato) tema.sinDato = sinDato;
+      invalidar();
+    },
     setOrientacion(o) { orientacion = o; aplicarOrientacion(); vista('general'); },
     get orientacion() { return orientacion; },
     setSeleccion(cod) { selCod = cod; invalidar(); },
