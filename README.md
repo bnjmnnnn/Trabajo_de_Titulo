@@ -21,6 +21,13 @@ npm run build         # dist/ con la portada y los CSV de los modelos
 npm run build:single  # dist-single/index.html autocontenido (solo la portada)
 ```
 
+## Despliegue
+
+GitHub Actions compila y publica `dist/` en Cloudflare Pages con cada push a `main`
+(producción) o `develop` (vista previa). El workflow también se puede iniciar desde la pestaña Actions.
+Usa la variable de repositorio `CLOUDFLARE_ACCOUNT_ID` y el secreto `CLOUDFLARE_API_TOKEN`
+con permiso **Cloudflare Pages → Edit** para la cuenta del proyecto.
+
 ## Notas del mapa
 - Códigos de región oficiales: 15 Arica y Parinacota · 1 Tarapacá · 2 Antofagasta · 3 Atacama ·
   4 Coquimbo · 5 Valparaíso · 13 Metropolitana · 6 O'Higgins · 7 Maule · 16 Ñuble · 8 Biobío ·
