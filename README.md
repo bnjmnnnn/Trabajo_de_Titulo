@@ -23,10 +23,9 @@ npm run build:single  # dist-single/index.html autocontenido (la plataforma en u
 
 ## Despliegue
 
-GitHub Actions compila y publica `dist/` en Cloudflare Pages con cada push a `main`
-(producción) o `develop` (vista previa). El workflow también se puede iniciar desde la pestaña Actions.
-Usa la variable de repositorio `CLOUDFLARE_ACCOUNT_ID` y el secreto `CLOUDFLARE_API_TOKEN`
-con permiso **Cloudflare Pages → Edit** para la cuenta del proyecto.
+Cloudflare Pages está conectado al repositorio de GitHub. Los pushes a `main` activan
+la compilación y el despliegue de producción. Cloudflare ejecuta `npm run build`
+y publica el contenido de `dist/`.
 
 ## Notas del mapa
 - Códigos de región oficiales: 15 Arica y Parinacota · 1 Tarapacá · 2 Antofagasta · 3 Atacama ·
