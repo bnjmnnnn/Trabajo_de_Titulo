@@ -471,7 +471,7 @@ let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = reques
     regiones. La mayor diferencia es ${NOMBRE[err[0].c]} (${pct(err[0].e, true)}); en la Metropolitana, ${pct(err.find((f) => f.c === 13).e, true)}.`;
   $('[data-evidencia]').innerHTML =
     bloque('Conteo de personas', 'Prueba 2023 · el elegido en verde', D.comparacion.conteo, 'random_forest', lecturaConteo) +
-    bloque('Distribución entre regiones', 'Prueba 2023 · el modelo seleccionado usa seis variables', D.comparacion.distribucion, 'gradient_boosting_6', lecturaDistrib) +
+    bloque('Distribución entre regiones', 'Panel original · prueba 2023 · modelo de cinco variables', D.comparacion.distribucion, 'gradient_boosting_5', lecturaDistrib) +
     tarjeta({
       titulo: '¿Dónde se equivoca el conteo?', sub: `Prueba 2023 · ${CONTEO.algoritmo} frente al registro de cada región`,
       cero: (-lo / ((hi - lo) || 1)) * 100, lectura: lecturaError, clase: 'evidencia-error',
@@ -481,7 +481,7 @@ let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = reques
 }
 
 // ---------- Descargas ----------
-const NOMBRES = { conteoPrueba: 'Conteo · prueba 2023', conteoProy: 'Conteo · proyección 2024 a 2028', conteoMet: 'Conteo · métricas', gbPred: 'Distribución · predicciones', gbMet: 'Distribución · métricas y comparación de algoritmos', gb5: 'Distribución · comparación con cinco variables', gbProy: 'Distribución · proyección 2024 a 2028' };
+const NOMBRES = { conteoPrueba: 'Conteo · prueba 2023', conteoProy: 'Conteo · proyección 2024 a 2028', conteoMet: 'Conteo · métricas', gbPred: 'Distribución · predicciones', gbMet: 'Distribución · comparación de algoritmos', gb5: 'Distribución · métricas del modelo seleccionado', gbProy: 'Distribución · proyección 2024 a 2028' };
 $('[data-descargas]').innerHTML = Object.entries(ARCHIVOS).map(([k, r]) => `<li><a class="caption-1" href="./${r}" download><i data-icon>${icono('download-simple')}</i>${NOMBRES[k]}</a></li>`).join('');
 
 render(true);

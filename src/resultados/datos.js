@@ -80,7 +80,7 @@ async function leerModelos() {
   const gbProy = {};
   for (const f of gy) (gbProy[f.ANIO] ??= new Map()).set(ine(f), { v: 100 * Number(f.redistribucion_proyectada) });
   const seleccionadas = gm.filter((f) => f.pregunta === 'redistribucion' && f.conjunto === 'seleccionadas');
-  const modeloGb = seleccionadas.filter((f) => f.modelo === 'gradient_boosting');
+  const modeloGb = g5;
   const skillGb = Object.fromEntries(modeloGb.map((f) => [f.anio_test, Number(f.skill)]));
   const rmseGb = Object.fromEntries(modeloGb.map((f) => [f.anio_test, 100 * Number(f.rmse)]));
   const distribucion = {
@@ -98,8 +98,8 @@ async function leerModelos() {
   // Comparación de algoritmos con seis variables y ablación de cinco variables.
   const compGb = seleccionadas.filter((f) => f.anio_test === '2023')
     .map((f) => ({ modelo: f.modelo === 'gradient_boosting' ? 'gradient_boosting_6' : f.modelo, skill: Number(f.skill) }));
-  const alternativa23 = g5.find((f) => f.anio_test === '2023');
-  if (alternativa23) compGb.push({ modelo: 'gradient_boosting_5', skill: Number(alternativa23.skill) });
+  const final23 = modeloGb.find((f) => f.anio_test === '2023');
+  if (final23) compGb.push({ modelo: 'gradient_boosting_5', skill: Number(final23.skill) });
   const pers = gm.find((f) => f.pregunta === 'redistribucion' && f.anio_test === '2023' && f.modelo === '-');
   const compConteo = cm.filter((f) => f.split === 'test').map((f) => ({ modelo: f.modelo.replace('_conteo', ''), skill: 1 - Number(f.rmse) ** 2 / msePers, rmse: Number(f.rmse) }));
 

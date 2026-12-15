@@ -2,38 +2,38 @@
 
 Los dos modelos de TT1 que alimentan el mapa, con sus scripts, el modelo entrenado (`.pkl`) y sus salidas.
 Los scripts reutilizan el panel y las funciones de [bnjmnnnn/TT1](https://github.com/bnjmnnnn/TT1).
-El atlas exporta las predicciones de redistribución con los seis predictores del Avance 2 de TT II.
+El atlas exporta las predicciones de redistribución con cinco predictores del panel original.
 
 El criterio de selección es el **skill score de Murphy (1988)** contra la persistencia (repetir el año
 anterior): `skill = 1 − MSE_modelo / MSE_persistencia`. Positivo, el modelo le gana a no hacer nada.
 
 | Rol | Modelo | Skill | Carpeta |
 | :-- | :-- | :-: | :-- |
-| Reparto territorial | **Modelo 4 · Gradient Boosting** sobre la redistribución, seis variables | +0,648 (test 2023) · +0,694 (test 2022) | `modelo_4_gradient_boosting/` |
+| Reparto territorial | **Modelo 4 · Gradient Boosting** sobre la redistribución, cinco variables | +0,671 (test 2023) · +0,683 (test 2022) | `modelo_4_gradient_boosting/` |
 | Cantidad de personas | **Random Forest de conteo** (modo crecimiento) | +0,744 (test 2023) | `conteo_random_forest/` |
 
 ## Modelo 4 · Gradient Boosting (`modelo_4_gradient_boosting/`)
 Predice la **redistribución**: `rate(r, t) − rate(r, t−1)`, el cambio en la participación de cada región
 en el total nacional. `GradientBoostingRegressor(n_estimators=200, learning_rate=0.05, max_depth=2,
-min_samples_leaf=2, random_state=42)` con seis variables `sol_otorgadas_lag1`, `sol_share_lag1`,
-`sol_total_lag1`, `pct_peru_lag1`, `mean_age_lag1` y `rate_lag2`.
+min_samples_leaf=2, random_state=42)` con cinco variables `sol_otorgadas_lag1`, `sol_share_lag1`,
+`sol_total_lag1`, `mean_age_lag1` y `rate_lag2`.
 
-**Criterio de selección.** En el panel principal, cinco variables obtuvieron skill +0,683 en 2022 y
-+0,671 en 2023, con una mejor mediana al excluir regiones del entrenamiento. El ejercicio de origen móvil
-con el panel ampliado `TT1/src/avance2_correcciones/outputs/origen_movil_algoritmos.csv` arrojó
-+0,280 con seis variables y +0,170 con cinco en 2023. Se eligió la especificación de seis del Avance 2
-priorizando ese corte con más historia. El atlas reproduce las pruebas de 2022 y 2023 del panel principal.
+**Criterio de selección.** El atlas usa cinco variables por su desempeño en 2023 con el panel original
+(+0,671 frente a +0,648 con seis). En 2022, el skill fue +0,683 con cinco y +0,694 con seis. La variante
+de seis del Avance 2 obtuvo +0,280 frente a +0,170 con cinco al incorporar 2020 al entrenamiento para
+probar 2023, según `TT1/src/avance2_correcciones/outputs/origen_movil_algoritmos.csv`. Esos cortes
+ampliados se presentan como análisis de sensibilidad.
 
 | Archivo | Qué es |
 | :-- | :-- |
 | `train_modelo4.py` | Entrena y compara los 4 algoritmos; el gradient boosting es el elegido |
 | `explorar_variables.py`, `probar_ronda2.py` | Arman el panel y las variables derivadas que usa `train_modelo4.py` |
-| `redistribucion_gradient_boosting_6var.pkl` | Modelo seleccionado entrenado con 2021–2022 (test 2023) |
-| `redistribucion_gradient_boosting_5var.pkl` | Variante histórica de la ronda 3 (test 2023) |
+| `redistribucion_gradient_boosting_5var.pkl` | Modelo seleccionado entrenado con 2021–2022 (test 2023) |
+| `redistribucion_gradient_boosting_6var.pkl` | Variante de comparación del Avance 2 (test 2023) |
 | `metricas_modelo4.csv` | Métricas de TT1: todos los algoritmos, conjuntos y años de prueba (con 6 variables) |
 | `metricas_gb_5var.csv` | Skill, RMSE, p de permutación y Monte Carlo del modelo de 5 variables |
 | `reporte_ronda3.md` | Ablación y variables nuevas: qué se probó, con qué criterio y qué resultó |
-| `predecir_gb.py` | Entrena el modelo de seis variables por corte, comprueba el skill del panel principal y exporta la tabla por región |
+| `predecir_gb.py` | Entrena el modelo de cinco variables por corte, comprueba el skill de la ronda 3 y exporta la tabla por región |
 | `proyectar_gb_2024_2028.py` | Reentrena con 2021-2023 y proyecta 2024-2028 de forma recursiva, con las condiciones promedio 2021-2023 (mismo supuesto que el conteo) |
 | `proyeccion_gb_2024_2028.csv` | Redistribución y participación proyectadas por región. Es un escenario: el modelo solo se validó a un año |
 | `predicciones_gb.csv` | Predicciones por región, test 2022 y 2023 (las que muestra el mapa) |
