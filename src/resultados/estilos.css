@@ -329,13 +329,14 @@ section.envoltura { padding-block: var(--s-900); }
 .aviso i { color: var(--proy); }
 .aviso b { color: var(--texto); }
 
-/* ---------- Metodología ---------- */
-.metodologia-lista { display: grid; max-width: 880px; border: 1px solid var(--borde); border-radius: var(--r-2xl); background: var(--superficie); }
-.metodologia-lista details + details { border-top: 1px solid var(--borde); }
-.metodologia-lista summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s-200); padding: var(--s-200) var(--s-300); cursor: pointer; list-style: none; }
-.metodologia-lista summary::-webkit-details-marker { display: none; }
-.metodologia-lista summary i { transition: transform .5s var(--curva); color: var(--tenue); }
-.metodologia-lista details[open] summary i { transform: rotate(90deg); }
+/* ---------- Metodología y preguntas frecuentes ---------- */
+.lista-desplegable { display: grid; max-width: 880px; border: 1px solid var(--borde); border-radius: var(--r-2xl); background: var(--superficie); }
+.lista-desplegable details + details { border-top: 1px solid var(--borde); }
+.lista-desplegable summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s-200); padding: var(--s-200) var(--s-300); cursor: pointer; list-style: none; }
+.lista-desplegable summary::-webkit-details-marker { display: none; }
+.lista-desplegable summary i { transition: transform .5s var(--curva); color: var(--tenue); }
+.lista-desplegable details[open] summary i { transform: rotate(90deg); }
+.faq-lista details > p { padding: 0 var(--s-300) var(--s-300); max-width: 760px; }
 
 .metodologia-texto { display: grid; gap: var(--s-200); padding: 0 var(--s-300) var(--s-300); max-width: 760px; }
 .metodologia-texto strong { color: var(--texto); font-weight: 600; }
