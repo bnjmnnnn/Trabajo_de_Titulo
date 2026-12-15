@@ -6,10 +6,10 @@ por región en Chile, para la comisión y para quienes diseñan política públi
 ## Página
 | Página | Qué es |
 | :-- | :-- |
-| `index.html` | Portada con un hero de cifras por región sobre un globo, barra flotante con modo claro/oscuro y el explorador reactivo de los dos modelos (conteo y distribución) por año: mapa 3D, ranking, cifras clave y detalle por región; además problema y utilidad, cómo funciona, evidencia y preguntas frecuentes. |
+| `index.html` | Plataforma con menú lateral y cinco vistas: Resumen, Explorar (conteo y redistribución por año, mapa 3D o 2D, ranking y detalle regional), Evidencia, Metodología y decisiones (fuentes, pruebas y supuestos de proyección) y Preguntas y datos. |
 
 ## Datos
-La portada lee en vivo los CSV de `modelos/` (ver `modelos/README.md`). Si se reentrenan los
+La plataforma lee en vivo los CSV de `modelos/` (ver `modelos/README.md`). Si se reentrenan los
 modelos y se reemplazan esos archivos, la página muestra los nuevos resultados sin cambiar código.
 El build copia los CSV y JSON a `dist/modelos/` y además guarda una copia de respaldo dentro del JavaScript,
 que se usa solo si la página no puede pedir los archivos (por ejemplo, el build de un solo archivo).
@@ -17,8 +17,8 @@ que se usa solo si la página no puede pedir los archivos (por ejemplo, el build
 ## Comandos
 ```bash
 npm run dev           # desarrollo en http://127.0.0.1:5173
-npm run build         # dist/ con la portada y los CSV de los modelos
-npm run build:single  # dist-single/index.html autocontenido (solo la portada)
+npm run build         # dist/ con la plataforma y los CSV de los modelos
+npm run build:single  # dist-single/index.html autocontenido (la plataforma en un solo archivo)
 ```
 
 ## Despliegue

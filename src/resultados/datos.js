@@ -63,7 +63,7 @@ async function leerModelos() {
   const conteo = {
     id: 'conteo', nombre: 'Conteo', algoritmo: 'Random Forest',
     pregunta: '¿Cuántas personas inmigrantes hay en cada región?',
-    unidad: 'personas', decimales: 0, escala: 'secuencial', etiquetaProy: 'Proyección (techo)',
+    unidad: 'personas', decimales: 0, escala: 'secuencial', etiquetaProy: 'Proyección (escenario)',
     anios: [
       { anio: 2022, origen: 'registro', valores: registro2022 },
       { anio: 2023, origen: 'prueba', valores: prueba2023 },
@@ -79,12 +79,13 @@ async function leerModelos() {
   // Proyección 2024-2028 (proyectar_gb_2024_2028.py): mismas condiciones promedio 2021-2023 que el conteo.
   const gbProy = {};
   for (const f of gy) (gbProy[f.ANIO] ??= new Map()).set(ine(f), { v: 100 * Number(f.redistribucion_proyectada) });
-  // Modelo en uso: Gradient Boosting con 5 variables (ronda 3, sin pct_peru_lag1)
-  const skillGb = {}, rmseGb = {};
-  for (const f of g5) { skillGb[f.anio_test] = Number(f.skill); rmseGb[f.anio_test] = 100 * Number(f.rmse); }
+  const seleccionadas = gm.filter((f) => f.pregunta === 'redistribucion' && f.conjunto === 'seleccionadas');
+  const modeloGb = g5;
+  const skillGb = Object.fromEntries(modeloGb.map((f) => [f.anio_test, Number(f.skill)]));
+  const rmseGb = Object.fromEntries(modeloGb.map((f) => [f.anio_test, 100 * Number(f.rmse)]));
   const distribucion = {
     id: 'distribucion', nombre: 'Distribución', algoritmo: 'Gradient Boosting',
-    pregunta: '¿Qué regiones ganan o pierden parte del total nacional?',
+    pregunta: '¿Qué regiones ganan o pierden parte del total de las 16 regiones?',
     unidad: 'pp', decimales: 2, escala: 'divergente', etiquetaProy: 'Proyección (escenario)',
     anios: [
       ...Object.keys(gbAnios).sort().map((a) => ({ anio: Number(a), origen: 'prueba', valores: gbAnios[a] })),
@@ -94,10 +95,10 @@ async function leerModelos() {
   };
 
   // Comparación de algoritmos (para la sección de evidencia)
-  // Algoritmos comparados con las 6 variables de TT1, más el modelo final de 5 variables
-  const compGb = gm.filter((f) => f.pregunta === 'redistribucion' && f.conjunto === 'seleccionadas' && f.anio_test === '2023')
+  // Comparación de algoritmos con seis variables y ablación de cinco variables.
+  const compGb = seleccionadas.filter((f) => f.anio_test === '2023')
     .map((f) => ({ modelo: f.modelo === 'gradient_boosting' ? 'gradient_boosting_6' : f.modelo, skill: Number(f.skill) }));
-  const final23 = g5.find((f) => f.anio_test === '2023');
+  const final23 = modeloGb.find((f) => f.anio_test === '2023');
   if (final23) compGb.push({ modelo: 'gradient_boosting_5', skill: Number(final23.skill) });
   const pers = gm.find((f) => f.pregunta === 'redistribucion' && f.anio_test === '2023' && f.modelo === '-');
   const compConteo = cm.filter((f) => f.split === 'test').map((f) => ({ modelo: f.modelo.replace('_conteo', ''), skill: 1 - Number(f.rmse) ** 2 / msePers, rmse: Number(f.rmse) }));

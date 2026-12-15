@@ -1,20 +1,15 @@
-// main.js — landing de resultados: explorador reactivo de los dos modelos, alimentado por modelos/*.csv
+// main.js — datos de la plataforma: resumen, explorador de los dos modelos y evidencia, alimentados por modelos/*.csv
 import { cargarModelos, ARCHIVOS, fmtNum, sumar } from './datos.js';
 import { crearMapa } from '../motor/mapa3d.js';
+import { crearMapa2D } from '../motor/mapa2d.js';
 import { geo, NOMBRE, CODIGOS, mezclar, esc } from '../motor/core.js';
-import { esOscuro, fijarTema, alCambiarSistema } from './tema.js';
-
-// ---------- Íconos Phosphor (regular) ----------
-const iconos = import.meta.glob('/node_modules/@phosphor-icons/core/assets/regular/{sun,moon,arrow-right,caret-left,caret-right,play,pause,target,database,tree-structure,trend-up,warning,download-simple,x,info}.svg', { query: '?raw', import: 'default', eager: true });
-const icono = (n) => iconos[`/node_modules/@phosphor-icons/core/assets/regular/${n}.svg`] ?? '';
-const ponerIconos = (raiz = document) => raiz.querySelectorAll('i[data-icon]').forEach((i) => { if (!i.innerHTML) i.innerHTML = icono(i.dataset.icon); });
-ponerIconos();
+import { esOscuro, alCambiarSistema } from './tema.js';
+import { icono, ponerIconos } from './iconos.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ORIGEN = { registro: 'Registro', prueba: 'Prueba del modelo', proyeccion: 'Proyección (techo)' };
+const ORIGEN = { registro: 'Registro', prueba: 'Prueba del modelo', proyeccion: 'Proyección (escenario)' };
 const ORIGEN_CORTO = { registro: 'registro', prueba: 'prueba', proyeccion: 'proyección' };
-// Cada modelo nombra su proyección: el conteo es un techo; la distribución, un escenario.
 const origen = (m, a) => (a.origen === 'proyeccion' && m.etiquetaProy) || ORIGEN[a.origen];
 // Colores del mapa, el ranking y la serie por modo: en oscuro lo bajo es oscuro y lo alto brilla. Al cambiar de
 // modo se repintan en su lugar, sin recargar la página (así nada se mueve ni vuelve a animarse).
@@ -33,76 +28,6 @@ const COLORES = {
 let col = COLORES[esOscuro() ? 'oscuro' : 'claro'];
 
 const fmt = (m, x) => `${fmtNum(x, m.decimales, m.escala === 'divergente')} ${m.unidad}`;
-
-// ---------- Navegación ----------
-const menuBtn = $('.nav-menu'), panel = $('#panel-menu');
-function menu(abrir) {
-  menuBtn.setAttribute('aria-expanded', String(abrir)); menuBtn.setAttribute('aria-label', abrir ? 'Cerrar menú' : 'Abrir menú');
-  panel.hidden = !abrir; document.body.style.overflow = abrir ? 'hidden' : '';
-}
-menuBtn.addEventListener('click', () => menu(panel.hidden));
-panel.addEventListener('click', (e) => { if (e.target.closest('a')) menu(false); });
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) menu(false); });
-// Sección actual marcada en la navegación
-const enlaces = [...document.querySelectorAll('.nav-links a')];
-// Indicador circular: sigue al cursor entre los enlaces (con un leve tirón hacia él) y vuelve a la sección actual.
-const listaNav = $('.nav-links');
-const indicador = document.createElement('span');
-indicador.className = 'nav-indicador'; indicador.setAttribute('aria-hidden', 'true');
-listaNav.prepend(indicador);
-let sobreNav = false;
-function ponerIndicador(a, dx = 0, actual = false) {
-  if (!a) { indicador.style.opacity = '0'; return; }
-  const li = a.parentElement;
-  indicador.style.opacity = '1';
-  indicador.style.width = `${li.offsetWidth}px`;
-  indicador.style.transform = `translateX(${li.offsetLeft + dx}px)`;
-  indicador.style.setProperty('--punto', actual ? '1' : '0');
-}
-const enlaceActual = () => enlaces.find((a) => a.getAttribute('aria-current') === 'true');
-listaNav.addEventListener('pointermove', (e) => {
-  const a = e.target.closest('a'); if (!a) return;
-  sobreNav = true;
-  const r = a.getBoundingClientRect();
-  ponerIndicador(a, reducido ? 0 : (e.clientX - (r.left + r.width / 2)) * 0.12, a === enlaceActual());
-});
-listaNav.addEventListener('pointerleave', () => { sobreNav = false; ponerIndicador(enlaceActual(), 0, true); });
-listaNav.addEventListener('focusin', (e) => { const a = e.target.closest('a'); if (a) ponerIndicador(a, 0, a === enlaceActual()); });
-listaNav.addEventListener('focusout', () => { if (!sobreNav) ponerIndicador(enlaceActual(), 0, true); });
-const obsNav = new IntersectionObserver((ents) => ents.forEach((en) => {
-  if (!en.isIntersecting) return;
-  enlaces.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === `#${en.target.id}`)));
-  if (!sobreNav) ponerIndicador(enlaceActual(), 0, true);
-}), { rootMargin: '-45% 0px -50% 0px' });
-['inicio', 'impacto', 'explorar', 'modelos', 'evidencia', 'preguntas'].forEach((id) => obsNav.observe(document.getElementById(id)));
-
-// Botón de modo claro/oscuro
-const temaBtn = $('.nav-tema');
-function pintarTema() {
-  const o = esOscuro();
-  temaBtn.innerHTML = icono(o ? 'sun' : 'moon');
-  temaBtn.setAttribute('aria-label', o ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
-}
-temaBtn.addEventListener('click', () => { fijarTema(!esOscuro()); pintarTema(); });
-pintarTema();
-
-// ---------- Revelado de secciones (una vez) ----------
-const obsRev = new IntersectionObserver((ents) => ents.forEach((en) => {
-  if (en.isIntersecting) { en.target.classList.add('revelado'); obsRev.unobserve(en.target); }
-}), { threshold: 0.08 });
-document.querySelectorAll('.revelar').forEach((s) => obsRev.observe(s));
-
-// ---------- Foco de luz que sigue al cursor en las tarjetas ----------
-const focos = document.querySelectorAll('.bento-problema, .beneficios .tarjeta, .evidencia-grilla > .tarjeta, .pasos li, .cierre-caja');
-focos.forEach((el) => {
-  el.classList.add('foco');
-  if (reducido) return;
-  el.addEventListener('pointermove', (e) => {
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    el.style.setProperty('--my', `${e.clientY - r.top}px`);
-  });
-});
 
 // ---------- Cuenta animada ----------
 function contar(el, hasta, f) {
@@ -147,27 +72,41 @@ const pct = (x, signo = false) => `${fmtNum(x, 1, signo)}&nbsp;%`;
     <p class="franja-pie caption-2"><span>${an} ${pct(ap)}</span><span>${bn} ${pct(bp)}</span></p>`;
 }
 
-// ---------- Beneficios: un dato real en cada tarjeta, con el color de su origen (registro, prueba, proyección) ----------
+// ---------- Cifras clave del resumen: un dato real cada una, con el color de su origen y un atajo al explorador ----------
 {
   const reg = CONTEO.anios.find((a) => a.anio === 2023).valores, fin = CONTEO.anios.at(-1), finD = DISTRIB.anios.at(-1);
   const orden = [...reg].sort((a, b) => b[1].obs - a[1].obs), [cMax, xMax] = orden[0], [cMin, xMin] = orden.at(-1);
   const [cGana, xGana] = [...finD.valores].sort((a, b) => b[1].v - a[1].v)[0];
   const minus = (s) => s.charAt(0).toLowerCase() + s.slice(1);
-  const datos = {
-    planificar: ['proyeccion', fmtNum(fin.valores.get(13).v), `personas en la Metropolitana en ${fin.anio} · ${minus(origen(CONTEO, fin))}`],
-    comparar: ['registro', `${fmtNum(xMax.obs / xMin.obs)} veces`, `más personas en ${NOMBRE[cMax]} que en ${NOMBRE[cMin]} · registro 2023`],
-    reparto: ['proyeccion', fmt(DISTRIB, xGana.v), `gana ${NOMBRE[cGana]} en ${finD.anio}, la que más · ${minus(origen(DISTRIB, finD))}`],
-    confiar: ['prueba', fmtNum(CONTEO.skill[2023], 3, true), 'skill del conteo en la prueba 2023 frente a repetir el año anterior']
-  };
-  document.querySelectorAll('[data-beneficio]').forEach((el) => {
-    const [o, valor, texto] = datos[el.dataset.beneficio];
-    el.innerHTML = `<span class="kpi-valor num ${o}">${valor}</span><span class="caption-2 tenue">${texto}</span>`;
-  });
+  // Cada atajo abre el explorador ya con el modelo, el año y la región de la cifra.
+  const atajo = (m, anio, c) => `?${new URLSearchParams({ modelo: m.id, anio, ...(c ? { region: c } : {}) })}#explorar`;
+  const cifras = [
+    ['proyeccion', fmtNum(fin.valores.get(13).v), `personas en la Metropolitana en ${fin.anio} · ${minus(origen(CONTEO, fin))}`, atajo(CONTEO, fin.anio, 13)],
+    ['registro', `${fmtNum(xMax.obs / xMin.obs)} veces`, `más personas en ${NOMBRE[cMax]} que en ${NOMBRE[cMin]} · registro 2023`, atajo(CONTEO, 2023)],
+    ['proyeccion', fmt(DISTRIB, xGana.v), `gana ${NOMBRE[cGana]} en ${finD.anio}, la que más · ${minus(origen(DISTRIB, finD))}`, atajo(DISTRIB, finD.anio, cGana)],
+    ['prueba', fmtNum(CONTEO.skill[2023], 3, true), 'skill del conteo en la prueba 2023 frente a repetir el año anterior', '#evidencia']
+  ];
+  $('[data-cifras]').innerHTML = cifras.map(([o, valor, texto, href]) => `<li class="tarjeta">
+    <span class="kpi-valor num ${o}">${valor}</span><span class="body-6 tenue">${esc(texto)}</span>
+    <a class="caption-1 cifra-enlace" href="${href}" data-atajo>${href === '#evidencia' ? 'Ver la evidencia' : 'Ver en el explorador'}<i data-icon>${icono('arrow-right')}</i></a></li>`).join('');
 }
 
-// ---------- Estado del explorador ----------
-const est = { m: CONTEO, i: CONTEO.anios.findIndex((a) => a.origen === 'prueba'), sel: null, play: null, foco: null };
+// ---------- Estado del explorador (también en la dirección: ?modelo=…&anio=…&region=…&mapa=…) ----------
+const est = { m: CONTEO, i: CONTEO.anios.findIndex((a) => a.origen === 'prueba'), sel: null, play: null, foco: null, tipo: '3d' };
 const anioAct = () => est.m.anios[est.i];
+function leerURL(q = new URLSearchParams(location.search)) {
+  est.m = D.modelos.find((m) => m.id === q.get('modelo')) ?? est.m;
+  const k = est.m.anios.findIndex((a) => a.anio === Number(q.get('anio')));
+  est.i = k >= 0 ? k : Math.min(est.i, est.m.anios.length - 1);
+  const c = Number(q.get('region'));
+  est.sel = CODIGOS.includes(c) ? c : null;
+  est.tipo = q.get('mapa') === '2d' ? '2d' : '3d';
+}
+function guardarURL() {
+  const q = new URLSearchParams({ modelo: est.m.id, anio: anioAct().anio, ...(est.sel ? { region: est.sel } : {}), ...(est.tipo === '2d' ? { mapa: '2d' } : {}) });
+  history.replaceState(null, '', `?${q}${location.hash}`);
+}
+leerURL();
 
 // Escala fija por modelo (para comparar años): log en conteo, raíz simétrica en distribución
 function escala(m) {
@@ -186,46 +125,89 @@ function color(m, a, v, t) {
   return mezclar(a.origen === 'proyeccion' ? col.PROY : col.SEC, 0.08 + t * 0.92);
 }
 
-// ---------- Mapa 3D ----------
-let ultimoClic = null;
-$('.escena canvas').addEventListener('pointerdown', (e) => (ultimoClic = e));
-const mapa = crearMapa({
-  canvas: $('.escena canvas'), capaEtiquetas: $('.escena .capa'), geo,
+// ---------- Mapas: 3D (Three.js, el de partida) y 2D (SVG, a elección); los dos con la misma interfaz ----------
+const alSeleccionar = (c) => seleccionar(c && c === est.sel ? null : c);
+const alHover = (c, pos) => { rotular(c, pos); enfocar(c); };
+const lienzo3d = $('[data-mapa3d]'), svg2d = $('[data-mapa2d]');
+const mapa2d = crearMapa2D({ svg: svg2d, geo, alSeleccionar, alHover });
+const mapa3d = crearMapa({
+  canvas: lienzo3d, capaEtiquetas: $('.escena .capa'), geo,
   tema: { material: 'solido', borde: col.borde, orientacion: 'vertical', escalaAltura: 4.2, sinDato: col.sinDato,
     inclinacion: { horizontal: [0.78, 0.62], vertical: [0.9, 0.44] } },
-  alSeleccionar: (c) => seleccionar(c && c === est.sel ? null : c),
-  alHover: (c, pos) => { rotular(c, pos); enfocar(c); }
+  alSeleccionar, alHover
 });
-// Entrada: hasta que el mapa se ve, las regiones quedan planas y en gris; la primera vez que entra en pantalla
-// crecen y toman su color (desde arriba la altura se nota poco; el color sí). Con «Reducir movimiento» reciben
-// su altura y su color de inmediato.
-let mapaVisto = reducido, datosMapa = new Map();
+const mapas = [mapa2d, mapa3d];
+const mapa = { // lo que se le pide «al mapa» llega a los dos: así cambiar de uno a otro no pierde el estado
+  actualizar: (d, o) => { mapa2d.actualizar(d); mapa3d.actualizar(mapa3dVisto ? d : plano(d), mapa3dVisto ? o : { ms: 0 }); },
+  vista: (n, ms) => mapas.forEach((m) => m.vista(n, ms)),
+  enfocarRegion: (c) => mapas.forEach((m) => m.enfocarRegion(c)),
+  setSeleccion: (c) => mapas.forEach((m) => m.setSeleccion(c)),
+  setColores: (x) => mapas.forEach((m) => m.setColores(x))
+};
+// Entrada del 3D: la primera vez que se ve, las regiones crecen desde el plano y toman su color (1,2 s, una vez).
+// Con «Reducir movimiento» aparecen ya en su altura y su color.
+let mapa3dVisto = reducido, datosMapa = new Map();
 const plano = (d) => new Map([...d].map(([c, x]) => [c, x && { t: 0, color: col.sinDato }]));
-if (!mapaVisto) new IntersectionObserver(([en], io) => {
-  if (!en.isIntersecting) return;
-  io.disconnect(); mapaVisto = true; mapa.actualizar(datosMapa, { ms: 1200 });
-}, { threshold: 0.4 }).observe($('.escena'));
 function rotular(c, pos) {
   const r = $('.rotulo'); r.hidden = !c || !pos; if (!c || !pos) return;
   const x = anioAct().valores.get(c), caja = $('.escena').getBoundingClientRect();
   r.innerHTML = `<span>${esc(NOMBRE[c])}</span><span class="num">${x ? esc(fmt(est.m, x.v)) : '—'}</span>`;
   r.style.transform = `translate(${pos.x - caja.left + 12}px, ${pos.y - caja.top + 12}px)`;
 }
+const chips = [...document.querySelectorAll('[data-vista-mapa]')];
+const marcarChip = (n) => chips.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.vistaMapa === n)));
 $('.vistas').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-vista]'); if (!b) return;
-  document.querySelectorAll('.vistas .chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-  mapa.vista(b.dataset.vista);
+  const b = e.target.closest('[data-vista-mapa]'); if (!b) return;
+  marcarChip(b.dataset.vistaMapa);
+  mapa.vista(b.dataset.vistaMapa);
+});
+
+// Tipo de mapa: 2D o 3D
+const tipoMapa = $('[data-tipo-mapa]');
+const AYUDA = { '2d': 'Clic en una región para ver su detalle · los botones de zona y de acercar ajustan el mapa', '3d': 'Arrastra para girar · rueda, pellizco o botones para acercar · clic en una región' };
+function pintarTipo() {
+  const es3d = est.tipo === '3d';
+  // Un <svg> no tiene la propiedad «hidden» de HTML: se cambia el atributo.
+  lienzo3d.hidden = !es3d; svg2d.toggleAttribute('hidden', es3d);
+  tipoMapa.querySelectorAll('[data-tipo]').forEach((b) => { const on = b.dataset.tipo === est.tipo; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+  moverPastilla(tipoMapa, tipoMapa.querySelector('[aria-checked="true"]'));
+  $('[data-mapa-ayuda]').textContent = AYUDA[est.tipo];
+  $('.rotulo').hidden = true;
+  // Con el explorador oculto el lienzo mide cero: el encuadre y la entrada esperan a que se abra (evento «vista»).
+  if (es3d && lienzo3d.offsetParent) requestAnimationFrame(() => {
+    // El lienzo estaba oculto: se encuadra con su tamaño real y, la primera vez, las regiones crecen.
+    if (est.sel) mapa3d.enfocarRegion(est.sel); else mapa3d.vista(chips.find((x) => x.getAttribute('aria-pressed') === 'true')?.dataset.vistaMapa ?? 'general', 0);
+    if (!mapa3dVisto) { mapa3dVisto = true; mapa3d.actualizar(datosMapa, { ms: 1200 }); }
+  });
+}
+tipoMapa.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tipo]'); if (!b || b.dataset.tipo === est.tipo) return;
+  est.tipo = b.dataset.tipo; pintarTipo(); guardarURL();
+});
+tipoMapa.addEventListener('keydown', (e) => teclasRadio(e, tipoMapa, '[data-tipo]'));
+// Acercar y alejar el mapa que se está viendo; el encuadre deja de ser una de las zonas.
+$('.escena [data-zoom]').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-zoom-paso]'); if (!b) return;
+  (est.tipo === '3d' ? mapa3d : mapa2d).acercar(b.dataset.zoomPaso === '1' ? 0.7 : 1 / 0.7);
+  marcarChip(null);
 });
 
 // ---------- Controles reactivos ----------
 const segm = $('[data-modelos]');
 segm.insertAdjacentHTML('beforeend', D.modelos.map((m) => `<button type="button" role="radio" data-id="${m.id}">
   <span class="button-sm">${m.nombre}</span><span class="caption-5">${m.algoritmo} · ${m.unidad}</span></button>`).join(''));
-function moverPastilla(cont, pastilla, activo) {
-  if (!activo) return;
+// Pastilla que se desliza bajo la opción elegida de un grupo segmentado (modelo, tipo de mapa, año).
+function moverPastilla(cont, activo) {
+  const pastilla = cont.querySelector(':scope > [class$="-pastilla"]');
+  if (!activo || !pastilla) return;
   pastilla.style.width = `${activo.offsetWidth}px`;
   pastilla.style.transform = `translateX(${activo.offsetLeft}px)`;
 }
+
+// Filtro por región (las 16, de norte a sur): elegir aquí es lo mismo que hacer clic en el mapa o el ranking.
+const filtro = $('[data-region]');
+filtro.insertAdjacentHTML('beforeend', CODIGOS.map((c) => `<option value="${c}">${esc(NOMBRE[c])}</option>`).join(''));
+filtro.addEventListener('change', () => seleccionar(Number(filtro.value) || null));
 segm.addEventListener('click', (e) => {
   const b = e.target.closest('[data-id]'); if (!b || b.dataset.id === est.m.id) return;
   parar();
@@ -283,8 +265,9 @@ function seleccionar(c) {
   filas.forEach((li, k) => { li.firstElementChild.classList.toggle('sel', k === c); li.firstElementChild.setAttribute('aria-pressed', String(k === c)); });
   mapa.setSeleccion(c);
   if (c) mapa.enfocarRegion(c); else mapa.vista('general');
-  document.querySelectorAll('.vistas .chip').forEach((x) => x.setAttribute('aria-pressed', String(!c && x.dataset.vista === 'general')));
-  detalle();
+  marcarChip(c ? null : 'general');
+  filtro.value = c ?? '';
+  detalle(); guardarURL();
 }
 
 // ---------- KPIs ----------
@@ -308,11 +291,11 @@ function kpis() {
     const tercero = a.origen === 'prueba'
       ? { l: 'Error del total frente al dato', v: (tot - obs23) / obs23 * 100, f: (x) => `${fmtNum(x, 1, true)} %`, sub: `dato registrado ${fmtNum(obs23)} personas`, neutro: true }
       : a.origen === 'proyeccion'
-        ? { l: 'Crecimiento desde 2023', v: (tot / obs23 - 1) * 100, f: (x) => `${fmtNum(x, 1, true)} %`, sub: 'escenario techo, no pronóstico central' }
+        ? { l: 'Crecimiento desde 2023', v: (tot / obs23 - 1) * 100, f: (x) => `${fmtNum(x, 1, true)} %`, sub: 'condiciones promedio de 2021 a 2023' }
         : { l: 'Skill del modelo en 2023', v: m.skill[2023], f: (x) => fmtNum(x, 3, true), sub: 'frente a repetir el año anterior' };
     items = [
       { l: `Total nacional ${a.anio}`, v: tot, f: (x) => fmtNum(x), sub: 'personas inmigrantes' },
-      { l: 'Parte de la Región Metropolitana', v: rm * 100, f: (x) => `${fmtNum(x, 1)} %`, sub: 'del total nacional' },
+      { l: 'Parte de la Región Metropolitana', v: rm * 100, f: (x) => `${fmtNum(x, 1)} %`, sub: 'del total de las 16 regiones' },
       tercero
     ];
   }
@@ -361,7 +344,7 @@ function render(cambioModelo = false, msMapa = 700) {
   const m = est.m, a = anioAct(), e = escala(m);
   // Modelo
   segm.querySelectorAll('[data-id]').forEach((b) => { b.setAttribute('aria-checked', String(b.dataset.id === m.id)); b.tabIndex = b.dataset.id === m.id ? 0 : -1; });
-  moverPastilla(segm, $('.segmentado-pastilla'), segm.querySelector('[aria-checked="true"]'));
+  moverPastilla(segm, segm.querySelector('[aria-checked="true"]'));
   // Años
   if (cambioModelo || !anios.querySelector('[data-k]')) {
     anios.querySelectorAll('[data-k]').forEach((b) => b.remove());
@@ -378,7 +361,7 @@ function render(cambioModelo = false, msMapa = 700) {
   }
   anios.querySelectorAll('[data-k]').forEach((b) => { const on = Number(b.dataset.k) === est.i; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
   const activo = anios.querySelector('[aria-checked="true"]');
-  moverPastilla(anios, $('.anios-pastilla'), activo);
+  moverPastilla(anios, activo);
   document.querySelector('[data-paso="-1"]').disabled = est.i === 0;
   document.querySelector('[data-paso="1"]').disabled = est.i === m.anios.length - 1;
   $('[data-pregunta]').innerHTML = `<i data-icon>${icono('info')}</i><span>${m.pregunta} <span class="tenue">${a.anio}: ${origen(m, a).toLowerCase()}.</span></span>`;
@@ -386,7 +369,7 @@ function render(cambioModelo = false, msMapa = 700) {
   // Mapa
   datosMapa = new Map();
   for (const c of CODIGOS) { const x = a.valores.get(c); datosMapa.set(c, x ? { t: Math.max(0.03, e.t(x.v)), color: color(m, a, x.v, e.t(x.v)) } : null); }
-  if (mapaVisto) mapa.actualizar(datosMapa, { ms: msMapa }); else mapa.actualizar(plano(datosMapa), { ms: 0 });
+  mapa.actualizar(datosMapa, { ms: msMapa });
 
   // Leyenda
   const rampa = m.escala === 'divergente' ? [...col.PIERDE].reverse().concat(col.GANA.slice(1)) : a.origen === 'proyeccion' ? col.PROY : col.SEC;
@@ -418,12 +401,12 @@ function render(cambioModelo = false, msMapa = 700) {
     b.setAttribute('aria-label', `${k + 1}. ${NOMBRE[c]}: ${fmt(m, x.v)}${pct ? `, ${pct} del total` : ''}`);
   });
   $('[data-ranking-nota]').textContent = `${m.unidad === 'pp' ? 'Puntos porcentuales' : 'Personas y parte del total'} · ${a.anio}`;
-  kpis(); detalle();
+  kpis(); detalle(); guardarURL();
 }
 
 addEventListener('keydown', (e) => {
   if (e.target.closest('input, textarea, [role="radiogroup"]')) return;
-  if (e.key === 'Escape' && est.sel) seleccionar(null);
+  if (e.key === 'Escape' && est.sel && !$('#menu[aria-modal]')) seleccionar(null);
 });
 let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { render(); if (!est.sel) mapa.vista('general', 0); }); });
 
@@ -465,7 +448,7 @@ let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = reques
     regiones. La mayor diferencia es ${NOMBRE[err[0].c]} (${pct(err[0].e, true)}); en la Metropolitana, ${pct(err.find((f) => f.c === 13).e, true)}.`;
   $('[data-evidencia]').innerHTML =
     bloque('Conteo de personas', 'Prueba 2023 · el elegido en verde', D.comparacion.conteo, 'random_forest', lecturaConteo) +
-    bloque('Distribución entre regiones', 'Prueba 2023 · el modelo final usa 5 variables', D.comparacion.distribucion, 'gradient_boosting_5', lecturaDistrib) +
+    bloque('Distribución entre regiones', 'Panel original · prueba 2023 · modelo de cinco variables', D.comparacion.distribucion, 'gradient_boosting_5', lecturaDistrib) +
     tarjeta({
       titulo: '¿Dónde se equivoca el conteo?', sub: `Prueba 2023 · ${CONTEO.algoritmo} frente al registro de cada región`,
       cero: (-lo / ((hi - lo) || 1)) * 100, lectura: lecturaError, clase: 'evidencia-error',
@@ -475,11 +458,23 @@ let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = reques
 }
 
 // ---------- Descargas ----------
-const NOMBRES = { conteoPrueba: 'Conteo · prueba 2023', conteoProy: 'Conteo · proyección 2024 a 2028', conteoMet: 'Conteo · métricas', gbPred: 'Distribución · predicciones', gbMet: 'Distribución · comparación de algoritmos', gb5: 'Distribución · métricas del modelo final', gbProy: 'Distribución · proyección 2024 a 2028' };
+const NOMBRES = { conteoPrueba: 'Conteo · prueba 2023', conteoProy: 'Conteo · proyección 2024 a 2028', conteoMet: 'Conteo · métricas', gbPred: 'Distribución · predicciones', gbMet: 'Distribución · comparación de algoritmos', gb5: 'Distribución · métricas del modelo seleccionado', gbProy: 'Distribución · proyección 2024 a 2028' };
 $('[data-descargas]').innerHTML = Object.entries(ARCHIVOS).map(([k, r]) => `<li><a class="caption-1" href="./${r}" download><i data-icon>${icono('download-simple')}</i>${NOMBRES[k]}</a></li>`).join('');
 
 render(true);
-mapa.vista('general', 0);
+pintarTipo();
+if (est.sel) seleccionar(est.sel); else mapa.vista('general', 0);
+
+// Al abrir el explorador, las pastillas y el mapa se miden de nuevo: mientras la vista estaba oculta medían cero.
+addEventListener('vista', (e) => { if (e.detail === 'explorar') { render(); pintarTipo(); } });
+// Atajos con modelo, año y región (cifras clave): se aplican sin recargar la página y se abre el explorador.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-atajo]'); if (!a || !a.search) return;
+  e.preventDefault();
+  parar(); leerURL(new URLSearchParams(a.search));
+  render(true); pintarTipo(); seleccionar(est.sel);
+  location.hash = a.hash;
+});
 
 // Cambio de modo (botón o sistema): el CSS ya cambió; aquí se repintan el mapa y las barras en 300 ms, en su lugar.
 function cambiarTema() {
