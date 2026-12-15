@@ -4,7 +4,7 @@
 Visualización interactiva de un Trabajo de Título: predicción de la población inmigrante por región en Chile
 con modelos de aprendizaje automático. Dos modelos, cada uno con su unidad:
 - **Cantidad · Conteo RF** (Random Forest): personas inmigrantes por región. Prueba 2023 (skill +0,744 contra
-  persistencia) y proyección 2024–2028 que es un techo, no un pronóstico central (3.183.352 personas en 2028).
+  persistencia) y escenario 2024–2028 con las condiciones promedio de 2021–2023 (3.183.352 personas en 2028).
 - **Redistribución · Modelo 4** (Gradient Boosting): cambio en la participación de cada región sobre el total
   (puntos porcentuales; escala divergente: gana / pierde).
 
@@ -20,7 +20,7 @@ qué es prueba del modelo y qué es proyección. Comparar regiones y modelos sin
 
 ## Verdad y restricciones
 - Los datos vienen de `src/data/tt1.json` (o `datos/predicciones.json`). No inventar cifras.
-- Siempre distinguir registro / prueba / proyección; la proyección es un techo.
+- Distinguir registro, prueba y proyección. La proyección es un escenario condicionado a sus supuestos.
 - Tema social: tratar a las personas como personas, no como "flujos" amenazantes.
 - Stack: Vite + JS vanilla + Three.js + d3-geo. Sin framework.
 - Los prototipos y diseños anteriores no forman parte del repositorio (viven en `prototipos/`, ignorada por git).

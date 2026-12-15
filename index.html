@@ -30,7 +30,7 @@
         <li><a class="title-4" href="#explorar">Explorar</a></li>
         <li><a class="title-4" href="#modelos">Cómo funciona</a></li>
         <li><a class="title-4" href="#evidencia">Evidencia</a></li>
-        <li><a class="title-4" href="#preguntas">Preguntas</a></li>
+        <li><a class="title-4" href="#metodologia">Metodología</a></li>
       </ul>
       <button class="nav-tema" type="button" aria-label="Cambiar a modo oscuro"></button>
       <button class="nav-menu" type="button" aria-expanded="false" aria-controls="panel-menu" aria-label="Abrir menú"><span></span><span></span></button>
@@ -43,7 +43,7 @@
       <li style="--i:2"><a class="heading-4" href="#explorar">Explorar</a></li>
       <li style="--i:3"><a class="heading-4" href="#modelos">Cómo funciona</a></li>
       <li style="--i:4"><a class="heading-4" href="#evidencia">Evidencia</a></li>
-      <li style="--i:5"><a class="heading-4" href="#preguntas">Preguntas</a></li>
+      <li style="--i:5"><a class="heading-4" href="#metodologia">Metodología</a></li>
     </ul>
   </div>
 
@@ -73,7 +73,7 @@
             <button class="tg-flecha" type="button" data-sig aria-label="Región siguiente"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" /></svg></button>
           </div>
           <div class="tg-diapo" data-diapo role="group" aria-roledescription="diapositiva"></div>
-          <p class="tg-nota">El registro es el dato estimado a partir de fuentes oficiales. La proyección supone que se mantienen las condiciones promedio de 2021 a 2023: es un techo, no un pronóstico central.</p>
+          <p class="tg-nota">El registro corresponde a la estimación oficial. La proyección muestra un escenario con las condiciones promedio de 2021 a 2023.</p>
         </div>
       </div>
 
@@ -178,26 +178,26 @@
     <section class="pasos-seccion envoltura revelar" id="modelos" aria-labelledby="t-modelos">
       <div class="seccion-cabeza">
         <h2 class="heading-2" id="t-modelos">Cómo funciona</h2>
-        <p class="body-3 tenue">Dos preguntas distintas, dos modelos distintos, una misma prueba.</p>
+        <p class="body-3 tenue">Dos modelos regionales, ambos comparados con la persistencia.</p>
       </div>
       <ol class="pasos">
         <li class="tarjeta">
           <span class="paso-num title-5">Paso 1</span>
           <i data-icon="database"></i>
           <h3 class="heading-6">Panel regional de datos</h3>
-          <p class="body-6 tenue">Estimaciones de población inmigrante por región y año, junto a variables como solicitudes de visa otorgadas, edad media, proporción de mujeres y origen nacional, todas con un año de rezago.</p>
+          <p class="body-6 tenue">El panel combina estimaciones de población, solicitudes de residencia y otras variables por región y año. Los modelos usan datos de uno o dos años antes.</p>
         </li>
         <li class="tarjeta">
           <span class="paso-num title-5">Paso 2</span>
           <i data-icon="tree-structure"></i>
           <h3 class="heading-6">Dos modelos, dos preguntas</h3>
-          <p class="body-6 tenue"><b class="body-4">Conteo</b>: un Random Forest predice el crecimiento de cada región y lo convierte en personas. <b class="body-4">Distribución</b>: un Gradient Boosting con cinco variables predice cuánto cambia la parte de cada región en el total nacional.</p>
+          <p class="body-6 tenue"><b class="body-4">Conteo.</b> Un Random Forest predice el crecimiento de cada región y lo convierte en personas. <b class="body-4">Distribución.</b> Un Gradient Boosting con seis variables estima cuánto cambia la parte de cada región en el total de las 16 regiones.</p>
         </li>
         <li class="tarjeta">
           <span class="paso-num title-5">Paso 3</span>
           <i data-icon="trend-up"></i>
           <h3 class="heading-6">Prueba y proyección</h3>
-          <p class="body-6 tenue">Cada modelo se evalúa en un año que no vio al entrenar y se compara con repetir el año anterior. El de conteo luego proyecta 2024 a 2028 con las condiciones promedio de 2021 a 2023.</p>
+          <p class="body-6 tenue">Cada corte entrena con años anteriores al año de prueba. Después, ambos modelos generan escenarios de 2024 a 2028 con las condiciones promedio de 2021 a 2023.</p>
         </li>
       </ol>
     </section>
@@ -205,30 +205,84 @@
     <!-- Evidencia -->
     <section class="evidencia envoltura revelar" id="evidencia" aria-labelledby="t-evidencia">
       <div class="seccion-cabeza">
-        <h2 class="heading-2" id="t-evidencia">Evidencia: le ganan a no hacer nada</h2>
-        <p class="body-3 tenue">El skill compara el error de cada algoritmo con el de repetir el año anterior. Sobre cero, el modelo aporta; en uno, sería perfecto.</p>
+        <h2 class="heading-2" id="t-evidencia">Resultados frente a la persistencia</h2>
+        <p class="body-3 tenue">El skill mide cuánto se reduce el error cuadrático frente a repetir el año anterior. Cero indica empate y uno indica una predicción perfecta.</p>
       </div>
       <div class="evidencia-grilla" data-evidencia>
         <div class="tarjeta"><span class="esqueleto" style="height:200px"></span></div>
         <div class="tarjeta"><span class="esqueleto" style="height:200px"></span></div>
       </div>
-      <p class="aviso tarjeta body-6"><i data-icon="warning"></i><span><b class="body-4">La proyección 2024 a 2028 del conteo es un techo, no un pronóstico central.</b> Supone que las condiciones promedio de 2021 a 2023 se mantienen. Úsala como escenario de máxima demanda, no como cifra esperada.</span></p>
+      <p class="aviso tarjeta body-6"><i data-icon="info" aria-hidden="true"></i><span>Las pruebas miden el desempeño frente a estimaciones oficiales. El escenario 2024 a 2028 depende de las condiciones de partida y acumula el error de cada paso. <a href="#proyeccion">Ver supuestos y escenarios</a></span></p>
     </section>
 
-    <!-- FAQ -->
-    <section class="faq envoltura revelar" id="preguntas" aria-labelledby="t-faq">
+    <section class="envoltura" id="metodologia" aria-labelledby="t-metodologia">
       <div class="seccion-cabeza">
-        <h2 class="heading-2" id="t-faq">Preguntas frecuentes</h2>
+        <h2 class="heading-2" id="t-metodologia">Metodología y decisiones</h2>
+        <p class="body-3 tenue">Fuentes, criterios de selección y resultados que respaldan las decisiones del proyecto.</p>
       </div>
-      <div class="faq-lista">
-        <details><summary class="title-2">¿Qué diferencia hay entre el modelo de conteo y el de distribución?<i data-icon="caret-right"></i></summary><p class="body-3 tenue">El de conteo estima cuántas personas inmigrantes hay en cada región. El de distribución estima cuánto cambia la parte que cada región tiene del total nacional respecto del año anterior, en puntos porcentuales. Responden preguntas distintas y por eso cada uno tiene su propia unidad.</p></details>
-        <details><summary class="title-2">¿Qué significa registro, prueba y proyección?<i data-icon="caret-right"></i></summary><p class="body-3 tenue">Registro es el dato estimado a partir de las fuentes oficiales. Prueba es lo que predijo el modelo para un año que no vio al entrenar, comparado con el dato real. Proyección es lo que el modelo calcula para años sin dato todavía.</p></details>
-        <details><summary class="title-2">¿Qué es el skill y por qué se usa?<i data-icon="caret-right"></i></summary><p class="body-3 tenue">Es la medida de Murphy (1988): uno menos el error cuadrático del modelo dividido por el error de repetir el año anterior. Un valor positivo indica que el modelo predice mejor que suponer que nada cambia, que es la comparación honesta para series cortas.</p></details>
-        <details><summary class="title-2">¿Puedo usar la proyección 2028 como cifra oficial?<i data-icon="caret-right"></i></summary><p class="body-3 tenue">No. Es un techo construido con las condiciones promedio de 2021 a 2023. Sirve para dimensionar el escenario de mayor demanda, no como pronóstico central ni como estadística oficial.</p></details>
-        <details><summary class="title-2">¿Qué tan confiable es la proyección del modelo de distribución?<i data-icon="caret-right"></i></summary><p class="body-3 tenue">Menos que su prueba. El modelo se validó a un año, en 2022 y 2023, contra datos reales. La proyección 2024 a 2028 encadena sus propias predicciones con las condiciones promedio de 2021 a 2023, el mismo supuesto del conteo. Con condiciones fijas repite casi el mismo cambio cada año, así que muestra hacia dónde va la tendencia actual si nada cambia, no un pronóstico.</p></details>
-        <details><summary class="title-2">¿Por qué la Región Metropolitana domina tanto?<i data-icon="caret-right"></i></summary><p class="body-3 tenue">Concentra la mayor parte de la población inmigrante del país. Por eso, en el conteo, el mapa usa una escala logarítmica: así las diferencias entre las demás regiones también se ven. El ranking, en cambio, muestra barras proporcionales al valor y la parte del total de cada región.</p></details>
-        <details><summary class="title-2">¿De dónde salen los datos de esta página?<i data-icon="caret-right"></i></summary><p class="body-3 tenue">Directamente de los archivos CSV que generan los modelos, en la carpeta modelos del proyecto. Si se vuelven a entrenar y se reemplazan esos archivos, la página muestra los nuevos resultados sin cambios de código.</p></details>
-        <details><summary class="title-2">¿Qué regiones y territorios incluye?<i data-icon="caret-right"></i></summary><p class="body-3 tenue">Las 16 regiones de Chile. En el mapa se omiten Rapa Nui, Juan Fernández y el Territorio Antártico, pero su valor está incluido en el de la región a la que pertenecen.</p></details>
+      <div class="metodologia-lista">
+        <details open id="datos">
+          <summary class="title-2">Datos, cobertura y rezagos<i data-icon="caret-right" aria-hidden="true"></i></summary>
+          <div class="metodologia-texto body-3 tenue">
+            <p><strong>Qué se mide.</strong> Las estimaciones SERMIG–INE de personas extranjeras residentes habituales aportan el conteo y las variables demográficas. El panel principal tiene 48 filas, una por región y año entre 2021 y 2023. En 2023, 1.806.880 personas tenían región asignada y 111.703 quedaron en «Región ignorada». Las participaciones del atlas usan como denominador la suma de las 16 regiones. Los cambios de asignación territorial pueden influir en el crecimiento medido.</p>
+            <p><strong>Qué información entra.</strong> Se agregan y homologan las solicitudes de residencia de SERMIG por región y año. El conteo añade el desempleo en los países de origen, ponderado por la composición migratoria regional. Los rezagos indican cuándo se midió cada variable. Para predecir 2023, <code>lag1</code> usa 2022 y <code>lag2</code> usa 2021. El Censo 2024 quedó como insumo exploratorio porque se levantó después de esos cortes.</p>
+            <p><strong>Variables de los modelos.</strong> El conteo usa el stock previo, la edad media, las proporciones de mujeres, de personas en situación irregular y de origen venezolano, la participación regional en las solicitudes otorgadas, la proporción local de aprobación y el desempleo de origen. Todas tienen un año de rezago. Redistribución usa cinco variables del año anterior (solicitudes resueltas y otorgadas, participación regional en las otorgadas, edad media y proporción de personas de origen peruano) y la participación regional en el stock de hace dos años.</p>
+          </div>
+        </details>
+        <details id="algoritmos">
+          <summary class="title-2">Algoritmos y variables objetivo<i data-icon="caret-right" aria-hidden="true"></i></summary>
+          <div class="metodologia-texto body-3 tenue">
+            <p><strong>Conteo · Random Forest.</strong> Entrena árboles sobre distintas muestras y promedia sus predicciones. Aprende el crecimiento logarítmico <code>g = ln(Nₜ / Nₜ₋₁)</code> y recupera la cantidad multiplicando el stock anterior por <code>exp(g)</code>. Así, el conteo puede superar el mayor stock de entrenamiento aunque el bosque prediga tasas dentro del rango de crecimiento aprendido.</p>
+            <p><strong>Redistribución · Gradient Boosting.</strong> Suma árboles pequeños en secuencia. Cada árbol corrige parte del error acumulado. Predice la diferencia entre las participaciones de dos años, en puntos porcentuales. Una región puede sumar personas y perder participación si el conjunto de las regiones crece más rápido. El cambio de participación tampoco permite identificar mudanzas entre regiones.</p>
+            <p><strong>Alternativas.</strong> La regresión lineal combina los predictores con pesos y sirve como comparación simple. En conteo 2023 tuvo un RMSE de 14.787 personas frente a 14.799 del bosque. La elección del bosque se apoyó en su estabilidad relativa entre orígenes del ejercicio retrospectivo. En redistribución también se compararon regresión lineal, vecinos cercanos y Random Forest en los cortes de 2022 y 2023.</p>
+          </div>
+        </details>
+        <details id="hiperparametros">
+          <summary class="title-2">Selección de hiperparámetros<i data-icon="caret-right" aria-hidden="true"></i></summary>
+          <div class="metodologia-texto body-3 tenue">
+            <p><strong>Random Forest.</strong> La búsqueda en grilla comparó 24 combinaciones, con 200 o 500 árboles, profundidades de 2 a 4, mínimos de 2 o 4 filas por hoja y la mitad o todas las variables candidatas por división. Ganaron 200 árboles, profundidad 3, mínimo de 2 filas por hoja y todas las variables candidatas. La grilla minimizó el RMSE del crecimiento con cinco pliegues que mezclaron filas de 2021 y 2022. El año 2023 quedó reservado para la prueba temporal. Esa mezcla limita la lectura temporal de la validación interna.</p>
+            <p><strong>Gradient Boosting.</strong> Se usó la configuración fijada en el código de redistribución, con 200 árboles, profundidad 2, mínimo de 2 filas por hoja y tasa de aprendizaje de 0,05. La profundidad y el tamaño de hoja restringen la complejidad con pocos datos. La tasa de aprendizaje reduce el peso de cada corrección y los árboles la acumulan en etapas. Se exploraron 54 combinaciones en un análisis de sensibilidad. Los cortes también se consultaron durante el desarrollo, por lo que la comparación de configuraciones y variables tiene carácter exploratorio.</p>
+            <p><strong>Reproducibilidad.</strong> Ambos usan la semilla 42 para repetir los componentes aleatorios del entrenamiento. La semilla fija permite reproducir el ajuste con los mismos datos y entorno.</p>
+          </div>
+        </details>
+        <details id="evaluacion">
+          <summary class="title-2">Evaluación y límites de los resultados<i data-icon="caret-right" aria-hidden="true"></i></summary>
+          <div class="metodologia-texto body-3 tenue">
+            <p><strong>Corte temporal.</strong> Para predecir 2023 se entrenó con 32 filas de 2021–2022 y se probó en las 16 regiones de 2023. Redistribución también se probó en 2022, entrenando con las 16 filas de 2021. Los predictores rezagados ayudan a reproducir la información disponible antes del año evaluado. Las solicitudes rezagadas y la estimación oficial comparten insumos administrativos, por lo que el análisis también probó retirar las solicitudes.</p>
+            <p><strong>Persistencia y métricas.</strong> La referencia conserva el conteo del año anterior o predice un cambio de participación de cero. El <em>skill</em> es <code>1 − MSE del modelo / MSE de persistencia</code>. En conteo 2023, el RMSE bajó de 29.240 a 14.799 personas, equivalente a un skill de +0,744 o un 74,4 % menos de error cuadrático. El RMSE da más peso a errores grandes y el MAE promedia sus magnitudes. Para el nivel de participación, la persistencia ya tenía un R² de 0,9997 en 2023, de modo que un R² alto por sí solo aporta poca evidencia de mejora.</p>
+            <p><strong>Robustez del modelo de seis variables del informe.</strong> Al quitar la Región Metropolitana del cálculo del skill, el valor de 2023 bajó de +0,648 a +0,019. Ese año hubo 7 aciertos de dirección, 5 fallos y 4 predicciones nulas. La permutación contrasta la señal al barajar el objetivo y el bootstrap aproxima su incertidumbre al remuestrear regiones. En el informe, los intervalos de bootstrap incluían cero en ambos cortes. Al incorporar 2020 al panel de origen móvil, el skill de 2023 bajó a +0,280. En conjunto, la evidencia de redistribución se concentra en la Región Metropolitana.</p>
+          </div>
+        </details>
+        <details id="decisiones">
+          <summary class="title-2">Decisiones del proyecto e hipótesis<i data-icon="caret-right" aria-hidden="true"></i></summary>
+          <div class="metodologia-texto body-3 tenue">
+            <p><strong>De provincias a regiones.</strong> Las fuentes del trabajo permitían construir series comparables por región y año. El diseño original proponía estimar la concentración provincial hasta 2028 con R² de al menos 0,70. La evidencia obtenida respalda resultados regionales en cortes a un año, por lo que la hipótesis original quedó sin confirmar.</p>
+            <p><strong>Del nivel al cambio.</strong> La persistencia ya captaba gran parte de las diferencias regionales en los niveles de participación. Modelar cuánto cambia la participación y cuánto crece el conteo permitió medir directamente el aporte sobre esa referencia.</p>
+            <p><strong>Selección de seis variables.</strong> Las dos variantes difieren en la inclusión de la proporción rezagada de personas de origen peruano. Se adoptó la especificación de seis variables del Avance 2 porque obtuvo mayor skill en 2023 con el panel ampliado y redujo la pérdida frente a persistencia en 2021. En el panel principal, la variante de cinco obtuvo el mayor skill en 2023. El atlas conserva los cortes del panel principal para reproducir las cifras del avance y muestra la ampliación como análisis de sensibilidad.</p>
+            <table class="metodologia-tabla">
+              <caption class="title-3">Skill frente a persistencia por panel y año</caption>
+              <thead><tr><th scope="col">Panel</th><th scope="col">Prueba</th><th scope="col">6 variables</th><th scope="col">5 variables</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Principal</th><td>2022</td><td>+0,694</td><td>+0,683</td></tr>
+                <tr><th scope="row">Principal</th><td>2023</td><td>+0,648</td><td>+0,671</td></tr>
+                <tr><th scope="row">Ampliado</th><td>2021</td><td>−3,068</td><td>−4,078</td></tr>
+                <tr><th scope="row">Ampliado</th><td>2022</td><td>+0,490</td><td>+0,492</td></tr>
+                <tr><th scope="row">Ampliado</th><td>2023</td><td>+0,280</td><td>+0,170</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <details id="proyeccion">
+          <summary class="title-2">Supuestos y escenarios a 2028<i data-icon="caret-right" aria-hidden="true"></i></summary>
+          <div class="metodologia-texto body-3 tenue">
+            <p><strong>Cómo se construye.</strong> Se reentrena con las 48 filas de 2021–2023. Desde los datos observados de 2022 y 2023, según el rezago, se actualiza el conteo o la participación de forma recursiva. Las demás entradas se mantienen en su promedio regional de 2021 a 2023. Los dos escenarios se estiman por separado. Las participaciones proyectadas por Gradient Boosting se obtienen de cambios directos por región y suman 99,49 % en 2028.</p>
+            <p><strong>Cuánto cambian los resultados.</strong> En 2028, la tendencia log-lineal de 2020–2023 dio 2,44 millones de personas. El Random Forest con condiciones promedio da 3,18 millones en el atlas, y con las condiciones de 2023 el ejercicio del informe dio 4,58 millones. Son tres ejemplos de sensibilidad a los supuestos. Su dispersión expresa diferencias entre escenarios y carece de interpretación probabilística.</p>
+            <p><strong>Qué aporta la retrospectiva.</strong> Al proyectar 2023 desde 2021, el Random Forest con condiciones promedio tuvo un RMSE regional de 9.588 personas frente a 8.053 de una regla de crecimiento histórico. La mejora frente a persistencia en la prueba de conteo a un año ofrece evidencia para ese corte. Las cifras a 2028 se leen como escenarios condicionados.</p>
+          </div>
+        </details>
+      </div>
+      <div class="metodologia-fuentes body-3">
+        <a href="https://github.com/bnjmnnnn/TT1">Repositorio del proyecto <i data-icon="arrow-right" aria-hidden="true"></i></a>
       </div>
     </section>
 

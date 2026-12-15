@@ -12,9 +12,8 @@ ponerIconos();
 
 const $ = (s, r = document) => r.querySelector(s);
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ORIGEN = { registro: 'Registro', prueba: 'Prueba del modelo', proyeccion: 'Proyección (techo)' };
+const ORIGEN = { registro: 'Registro', prueba: 'Prueba del modelo', proyeccion: 'Proyección (escenario)' };
 const ORIGEN_CORTO = { registro: 'registro', prueba: 'prueba', proyeccion: 'proyección' };
-// Cada modelo nombra su proyección: el conteo es un techo; la distribución, un escenario.
 const origen = (m, a) => (a.origen === 'proyeccion' && m.etiquetaProy) || ORIGEN[a.origen];
 // Colores del mapa, el ranking y la serie por modo: en oscuro lo bajo es oscuro y lo alto brilla. Al cambiar de
 // modo se repintan en su lugar, sin recargar la página (así nada se mueve ni vuelve a animarse).
@@ -74,7 +73,14 @@ const obsNav = new IntersectionObserver((ents) => ents.forEach((en) => {
   enlaces.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === `#${en.target.id}`)));
   if (!sobreNav) ponerIndicador(enlaceActual(), 0, true);
 }), { rootMargin: '-45% 0px -50% 0px' });
-['inicio', 'impacto', 'explorar', 'modelos', 'evidencia', 'preguntas'].forEach((id) => obsNav.observe(document.getElementById(id)));
+enlaces.forEach((a) => obsNav.observe(document.getElementById(a.hash.slice(1))));
+
+function abrirTemaMetodologia() {
+  const tema = document.getElementById(location.hash.slice(1));
+  if (tema?.matches('.metodologia-lista > details')) tema.open = true;
+}
+addEventListener('hashchange', abrirTemaMetodologia);
+abrirTemaMetodologia();
 
 // Botón de modo claro/oscuro
 const temaBtn = $('.nav-tema');
@@ -308,11 +314,11 @@ function kpis() {
     const tercero = a.origen === 'prueba'
       ? { l: 'Error del total frente al dato', v: (tot - obs23) / obs23 * 100, f: (x) => `${fmtNum(x, 1, true)} %`, sub: `dato registrado ${fmtNum(obs23)} personas`, neutro: true }
       : a.origen === 'proyeccion'
-        ? { l: 'Crecimiento desde 2023', v: (tot / obs23 - 1) * 100, f: (x) => `${fmtNum(x, 1, true)} %`, sub: 'escenario techo, no pronóstico central' }
+        ? { l: 'Crecimiento desde 2023', v: (tot / obs23 - 1) * 100, f: (x) => `${fmtNum(x, 1, true)} %`, sub: 'condiciones promedio de 2021 a 2023' }
         : { l: 'Skill del modelo en 2023', v: m.skill[2023], f: (x) => fmtNum(x, 3, true), sub: 'frente a repetir el año anterior' };
     items = [
       { l: `Total nacional ${a.anio}`, v: tot, f: (x) => fmtNum(x), sub: 'personas inmigrantes' },
-      { l: 'Parte de la Región Metropolitana', v: rm * 100, f: (x) => `${fmtNum(x, 1)} %`, sub: 'del total nacional' },
+      { l: 'Parte de la Región Metropolitana', v: rm * 100, f: (x) => `${fmtNum(x, 1)} %`, sub: 'del total de las 16 regiones' },
       tercero
     ];
   }
@@ -465,7 +471,7 @@ let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = reques
     regiones. La mayor diferencia es ${NOMBRE[err[0].c]} (${pct(err[0].e, true)}); en la Metropolitana, ${pct(err.find((f) => f.c === 13).e, true)}.`;
   $('[data-evidencia]').innerHTML =
     bloque('Conteo de personas', 'Prueba 2023 · el elegido en verde', D.comparacion.conteo, 'random_forest', lecturaConteo) +
-    bloque('Distribución entre regiones', 'Prueba 2023 · el modelo final usa 5 variables', D.comparacion.distribucion, 'gradient_boosting_5', lecturaDistrib) +
+    bloque('Distribución entre regiones', 'Prueba 2023 · el modelo seleccionado usa seis variables', D.comparacion.distribucion, 'gradient_boosting_6', lecturaDistrib) +
     tarjeta({
       titulo: '¿Dónde se equivoca el conteo?', sub: `Prueba 2023 · ${CONTEO.algoritmo} frente al registro de cada región`,
       cero: (-lo / ((hi - lo) || 1)) * 100, lectura: lecturaError, clase: 'evidencia-error',
@@ -475,7 +481,7 @@ let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = reques
 }
 
 // ---------- Descargas ----------
-const NOMBRES = { conteoPrueba: 'Conteo · prueba 2023', conteoProy: 'Conteo · proyección 2024 a 2028', conteoMet: 'Conteo · métricas', gbPred: 'Distribución · predicciones', gbMet: 'Distribución · comparación de algoritmos', gb5: 'Distribución · métricas del modelo final', gbProy: 'Distribución · proyección 2024 a 2028' };
+const NOMBRES = { conteoPrueba: 'Conteo · prueba 2023', conteoProy: 'Conteo · proyección 2024 a 2028', conteoMet: 'Conteo · métricas', gbPred: 'Distribución · predicciones', gbMet: 'Distribución · métricas y comparación de algoritmos', gb5: 'Distribución · comparación con cinco variables', gbProy: 'Distribución · proyección 2024 a 2028' };
 $('[data-descargas]').innerHTML = Object.entries(ARCHIVOS).map(([k, r]) => `<li><a class="caption-1" href="./${r}" download><i data-icon>${icono('download-simple')}</i>${NOMBRES[k]}</a></li>`).join('');
 
 render(true);

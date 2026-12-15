@@ -7,7 +7,7 @@ página: los colores del mapa y de las barras se repintan en su lugar (300 ms) y
 
 ## Idea
 Un informe de resultados que se explora, no un dashboard: una pregunta por modelo, el año como control
-principal y cada cifra marcada como registro, prueba del modelo o proyección (techo). Tema claro y sobrio
+principal y cada cifra marcada como registro, prueba del modelo o proyección (escenario). Tema claro y sobrio
 para leer en proyector y en celular.
 
 ## Color (fondos planos, tema claro)
@@ -16,7 +16,7 @@ para leer en proyector y en celular.
 | Fondo | `#fafaf9` · superficie `#ffffff` · borde `#e7e5e4` |
 | Texto | `#1c1917` · secundario `#57534e` |
 | Acento (conteo, prueba, "gana") | `#0f766e`, suave `#dcf1ed` |
-| Proyección (techo) | `#a84d08`, suave `#fbe7c6` |
+| Proyección (escenario) | `#a84d08`, suave `#fbe7c6` |
 | "Pierde" (distribución) | `#c2410c`, suave `#fde3d3` |
 | Rampa secuencial | `#e6f4f1 #a7dccf #4db3a2 #0f766e #0b4a45` |
 

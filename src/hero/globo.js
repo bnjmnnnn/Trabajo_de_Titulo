@@ -109,7 +109,7 @@ cargarModelos().then(({ modelos: [conteo] }) => {
       <p class="tg-region">${esc(NOMBRE[c])}</p>
       <dl class="tg-cifras">
         <div><dt>Registro ${base.anio}</dt><dd><span class="num">${fmtNum(x.obs)}</span> personas</dd></div>
-        <div><dt>Parte del total registrado</dt><dd><span class="num">${fmtNum(x.obs / total * 100, 1)} %</span> del país</dd></div>
+        <div><dt>Parte del total de las 16 regiones</dt><dd><span class="num">${fmtNum(x.obs / total * 100, 1)} %</span></dd></div>
         <div class="proyeccion"><dt>${esc(etiquetaFin)}</dt><dd><span class="num">${v == null ? '—' : fmtNum(v)}</span> personas</dd></div>
       </dl>` };
   });

@@ -6,7 +6,7 @@ por región en Chile, para la comisión y para quienes diseñan política públi
 ## Página
 | Página | Qué es |
 | :-- | :-- |
-| `index.html` | Portada con un hero de cifras por región sobre un globo, barra flotante con modo claro/oscuro y el explorador reactivo de los dos modelos (conteo y distribución) por año: mapa 3D, ranking, cifras clave y detalle por región; además problema y utilidad, cómo funciona, evidencia y preguntas frecuentes. |
+| `index.html` | Portada con el explorador de conteo y redistribución por año, mapa 3D, ranking y detalle regional. La sección «Metodología y decisiones» reúne las fuentes, pruebas y supuestos de proyección. |
 
 ## Datos
 La portada lee en vivo los CSV de `modelos/` (ver `modelos/README.md`). Si se reentrenan los

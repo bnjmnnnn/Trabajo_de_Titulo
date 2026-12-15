@@ -329,14 +329,23 @@ section.envoltura { padding-block: var(--s-900); }
 .aviso i { color: var(--proy); }
 .aviso b { color: var(--texto); }
 
-/* ---------- FAQ ---------- */
-.faq-lista { display: grid; max-width: 880px; border: 1px solid var(--borde); border-radius: var(--r-2xl); background: var(--superficie); }
-.faq-lista details + details { border-top: 1px solid var(--borde); }
-.faq-lista summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s-200); padding: var(--s-200) var(--s-300); cursor: pointer; list-style: none; }
-.faq-lista summary::-webkit-details-marker { display: none; }
-.faq-lista summary i { transition: transform .5s var(--curva); color: var(--tenue); }
-.faq-lista details[open] summary i { transform: rotate(90deg); }
-.faq-lista details p { padding: 0 var(--s-300) var(--s-300); max-width: 720px; }
+/* ---------- Metodología ---------- */
+.metodologia-lista { display: grid; max-width: 880px; border: 1px solid var(--borde); border-radius: var(--r-2xl); background: var(--superficie); }
+.metodologia-lista details + details { border-top: 1px solid var(--borde); }
+.metodologia-lista summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s-200); padding: var(--s-200) var(--s-300); cursor: pointer; list-style: none; }
+.metodologia-lista summary::-webkit-details-marker { display: none; }
+.metodologia-lista summary i { transition: transform .5s var(--curva); color: var(--tenue); }
+.metodologia-lista details[open] summary i { transform: rotate(90deg); }
+
+.metodologia-texto { display: grid; gap: var(--s-200); padding: 0 var(--s-300) var(--s-300); max-width: 760px; }
+.metodologia-texto strong { color: var(--texto); font-weight: 600; }
+.metodologia-texto code { font-family: var(--mono); overflow-wrap: anywhere; }
+.metodologia-tabla { width: 100%; border-collapse: collapse; text-align: left; font-size: .875rem; }
+.metodologia-tabla caption { text-align: left; color: var(--texto); margin-bottom: var(--s-75); }
+.metodologia-tabla :is(th, td) { border-bottom: 1px solid var(--borde); padding: var(--s-75) var(--s-50); }
+.metodologia-tabla :is(th, td):nth-child(n + 2) { text-align: right; font-variant-numeric: tabular-nums; }
+.metodologia-fuentes { display: flex; flex-wrap: wrap; gap: var(--s-75) var(--s-400); margin-top: var(--s-300); color: var(--acento); }
+.metodologia-fuentes a { display: inline-flex; gap: var(--s-75); align-items: center; min-height: 44px; text-underline-offset: .2em; }
 
 /* ---------- Cierre y pie ---------- */
 .cierre-caja { display: grid; gap: var(--s-300); justify-items: start; padding: var(--s-700); }
