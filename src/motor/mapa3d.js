@@ -8,8 +8,6 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 const LAT0 = -36, LON0 = -71;
 const KX = Math.cos(THREE.MathUtils.degToRad(LAT0));
 export const proyectar = (lon, lat) => new THREE.Vector2((lon - LON0) * KX, lat - LAT0);
-// Encuadres por zona: latitud del centro y fracción del largo de Chile (39,5°) que se ve. Los usan el 3D y el 2D.
-export const TRAMOS = { general: [-36.5, 1], norte: [-22.5, 0.36], centro: [-35, 0.3], sur: [-48.5, 0.42] };
 const ALTURA_MIN = 0.05;
 
 const VERT = /* glsl */`
@@ -139,7 +137,7 @@ export function crearMapa({ canvas, capaEtiquetas, geo, tema, alSeleccionar, alH
   const aMundo = (v) => v.clone().applyMatrix4(pivote.matrixWorld);
   const inclinacion = tema.inclinacion ?? { horizontal: [0.74, 0.67], vertical: [0.9, 0.44] };
   function vistaPara(nombre) {
-    const tramos = TRAMOS;
+    const tramos = { general: [-36.5, 1], norte: [-22.5, 0.36], centro: [-35, 0.3], sur: [-48.5, 0.42] };
     const [lat, f] = tramos[nombre] ?? tramos.general;
     const p = proyectar(-71, lat);
     const obj = aMundo(new THREE.Vector3(p.x, 0, -p.y));
@@ -184,12 +182,6 @@ export function crearMapa({ canvas, capaEtiquetas, geo, tema, alSeleccionar, alH
     const ext = Math.max(s.x, s.z, 3);
     const dir = camera.position.clone().sub(controls.target).normalize();
     volarA(c, c.clone().addScaledVector(dir, ext * 4 + 18));
-  }
-  /** Acerca (f < 1) o aleja (f > 1) la cámara del punto que mira, dentro de los límites de los controles. */
-  function acercar(f) {
-    const o = (vuelo?.a.o ?? controls.target).clone(), d = (vuelo?.a.p ?? camera.position).clone().sub(o);
-    const n = THREE.MathUtils.clamp(d.length() * f, controls.minDistance, controls.maxDistance);
-    volarA(o, o.clone().addScaledVector(d.normalize(), n), 400);
   }
 
   // ---- Estado visual ----
@@ -290,7 +282,7 @@ export function crearMapa({ canvas, capaEtiquetas, geo, tema, alSeleccionar, alH
   window.__viewer = { views: ['general', 'norte', 'centro', 'sur'], setView: (n) => (vista(n, 0), true) };
 
   return {
-    actualizar, vista, enfocarRegion, acercar, enPantalla, invalidar,
+    actualizar, vista, enfocarRegion, enPantalla, invalidar,
     setMargen(m) { margen = m; aplicarMargen(); invalidar(); },
     /** Cambia el color de los bordes y el de las regiones sin dato (p. ej., al pasar a modo oscuro). */
     setColores({ borde, sinDato }) {

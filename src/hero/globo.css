@@ -1,10 +1,10 @@
-/* Globo del resumen: las regiones de Chile y la tarjeta de cifras de cada una. Usa los colores y textos de estilos.css. */
-.tg { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: center;
-  gap: var(--s-200) var(--s-300); padding: var(--s-300); overflow: hidden; container-type: inline-size; }
-.tg-titulo { grid-column: 1 / -1; }
+/* Hero: globo con las regiones de Chile y la tarjeta de cifras. Usa los colores y textos de estilos.css. */
+.hero-globo { display: grid; }
+.tg { position: relative; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: center;
+  gap: clamp(16px, 3vw, 64px); padding: var(--s-900) clamp(20px, 5vw, 96px) var(--s-400); background: var(--fondo); overflow: hidden; }
 
 /* Globo */
-.tg-globo { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 420px; justify-self: center; }
+.tg-globo { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: min(78vh, 760px); justify-self: center; }
 .tg-globo canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
 .tg-globo canvas:active { cursor: grabbing; }
 .tg-pines { position: absolute; inset: 0; pointer-events: none; }
@@ -15,8 +15,22 @@
   transition: transform .3s var(--curva), background-color .3s var(--curva); }
 .tg-pin.on::before { background: var(--texto); transform: scale(1.6); box-shadow: 0 0 0 1.5px var(--fondo), 0 0 0 5px color-mix(in srgb, var(--texto) 22%, transparent); }
 
+/* Texto */
+.tg-texto { display: grid; gap: var(--s-300); align-content: center; min-width: 0; }
+.tg-sobre { color: var(--tenue); font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+.tg h1 { max-width: 20ch; font-size: clamp(2rem, 3.4vw, 3.25rem); line-height: 1.08; font-weight: 600; letter-spacing: -.02em; }
+.tg-datos { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-100) var(--s-300); color: var(--tenue); font-size: 1rem; line-height: 1.5rem; }
+.tg-datos li + li:not(:last-child) { position: relative; }
+.tg-datos li + li:not(:last-child)::before { content: ''; position: absolute; left: -12px; top: 4px; bottom: 4px; width: 1px; background: var(--borde); }
+.tg-datos b { color: var(--texto); font-weight: 600; margin-right: 4px; }
+.tg-boton { display: inline-flex; align-items: center; gap: var(--s-75); min-height: 44px; padding: var(--s-75) var(--s-300); border-radius: var(--r-full);
+  background: var(--texto); color: var(--fondo); font-weight: 600; text-decoration: none; transition: opacity .3s var(--curva); }
+.tg-boton svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--curva); }
+.tg-boton:hover { opacity: .86; }
+.tg-boton:hover svg { transform: translateX(3px); }
+
 /* Tarjeta */
-.tg-tarjeta { display: grid; gap: var(--s-200); }
+.tg-tarjeta { display: grid; gap: var(--s-200); padding: var(--s-300); border: 1px solid var(--borde); border-radius: var(--r-2xl); background: var(--superficie); }
 .tg-controles { display: flex; align-items: center; gap: var(--s-75); }
 .tg-controles button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-75); height: 36px; border: 1px solid var(--borde);
   border-radius: var(--r-full); background: transparent; color: var(--texto); transition: background-color .3s var(--curva); }
@@ -42,14 +56,15 @@
 .tg-linea line { stroke: var(--tenue); stroke-width: 1; opacity: .6; }
 .tg-linea circle { fill: var(--fondo); stroke: var(--tenue); stroke-width: 1.5; }
 
-/* Con poco ancho, el globo arriba y la tarjeta debajo (sin la línea que los une) */
-@container (max-width: 620px) {
-  .tg-globo { grid-column: 1 / -1; max-width: 420px; }
-  .tg-tarjeta { grid-column: 1 / -1; }
+@media (max-width: 960px) {
+  .tg { grid-template-columns: 1fr; padding-block: var(--s-900) var(--s-400); }
+  .tg-texto { order: 1; }
+  .tg-globo { order: 2; max-width: 520px; }
   .tg-linea { display: none; }
 }
 @media (max-width: 560px) {
-  .tg { padding: var(--s-200); }
+  .tg-datos li + li:not(:last-child)::before { display: none; } /* al partirse la fila, la raya quedaría suelta */
+  .tg-tarjeta { padding: var(--s-200); }
   .tg-cifras { gap: var(--s-100); }
 }
 @media (pointer: coarse) {
@@ -57,6 +72,6 @@
   .tg-flecha { width: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tg-pin, .tg-pin::before, .tg-controles button { transition-duration: 1ms; }
+  .tg-pin, .tg-pin::before, .tg-boton, .tg-boton svg, .tg-controles button { transition-duration: 1ms; }
   .tg-cambia { animation: none; }
 }

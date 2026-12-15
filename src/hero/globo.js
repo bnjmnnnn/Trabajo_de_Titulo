@@ -60,23 +60,16 @@ const tg = $('[data-tg]'), escena = $('[data-escena]'), cont = $('[data-pines]')
 const cv = $('[data-globo]'), g = cv.getContext('2d');
 const proy = geoOrthographic().clipAngle(90).precision(0.6);
 const ROLL = 28;
-// R0: radio del globo entero en la tarjeta; R: el que se dibuja, R0 por el zoom. PUNTO: diámetro del pin, en px.
-let W = 1, H = 1, dpr = 1, R0 = 200, R = 200, PUNTO = 8;
+let W = 1, H = 1, dpr = 1, R = 200, PUNTO = 8; // PUNTO: diámetro del pin, en px, según el tamaño del globo
 const cam = { lon: -70.7, lat: -30 };
 let objetivo = { lon: -70.7, lat: -30 };
 function medir() {
   const r = escena.getBoundingClientRect();
   dpr = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height;
   cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  R0 = Math.min(W, H) * 0.44; PUNTO = Math.round(Math.max(5, Math.min(10, R0 * 0.026)));
+  R = Math.min(W, H) * 0.44; PUNTO = Math.round(Math.max(5, Math.min(10, R * 0.026)));
   cont.style.setProperty('--punto', `${PUNTO}px`);
 }
-// Acercar y alejar: de 0,7 a 4 veces el globo entero; el dibujo llega al nuevo tamaño con la misma suavidad del giro.
-let zoom = 1, zoomObj = 1;
-$('[data-tg] [data-zoom]').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-zoom-paso]'); if (!b) return;
-  zoomObj = Math.min(4, Math.max(0.7, zoomObj * (b.dataset.zoomPaso === '1' ? 1.4 : 1 / 1.4)));
-});
 
 // ---------- Regiones, pines y tarjeta ----------
 let REG = [], pines = [], activo = 0, ultimo = performance.now();
@@ -162,15 +155,11 @@ function unir() {
 }
 
 // ---------- Dibujo ----------
-let previo = performance.now(), detenido = false;
-// Con la vista del resumen oculta, el globo no se dibuja: el bucle se detiene y vuelve cuando la vista se abre.
-addEventListener('vista', () => { if (detenido && tg.offsetParent) { detenido = false; previo = performance.now(); ultimo = previo; requestAnimationFrame(paso); } });
+let previo = performance.now();
 function paso(ahora) {
-  if (!tg.offsetParent) { detenido = true; return; }
   const k = reducido ? 1 : 1 - Math.exp(-(ahora - previo) / 420); previo = ahora;
   if (recorre && !quieto && !arr && ahora - ultimo > CADA_MS) mostrar(activo + 1);
   if (!arr) { cam.lon = lerp(cam.lon, objetivo.lon, k); cam.lat = lerp(cam.lat, objetivo.lat, k); }
-  zoom = lerp(zoom, zoomObj, k); R = R0 * zoom;
   const cx = W / 2, cy = H / 2;
   proy.rotate([-cam.lon, -cam.lat, ROLL]).scale(R).translate([cx, cy]);
   const mira = [cam.lon, cam.lat];
