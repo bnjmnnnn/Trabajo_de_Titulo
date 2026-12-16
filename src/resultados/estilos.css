@@ -88,22 +88,39 @@ i[data-icon] svg { width: 1.25em; height: 1.25em; }
 .marca-logo rect { fill: var(--acento); }
 .marca-logo path { fill: var(--superficie); }
 .marca-texto { display: grid; }
-.segmentado.barra-modelo button { min-width: 0; padding: var(--s-50) var(--s-200); }
 
 /* Menú de vistas: barra lateral fija; sobre 1024 px ☰ de la barra la contrae a solo íconos */
 .menu { grid-area: menu; position: sticky; top: var(--alto-barra); z-index: 20; height: calc(100dvh - var(--alto-barra)); background: var(--superficie); border-right: 1px solid var(--borde); }
 .menu-scroller, .menu-hoja { height: 100%; }
 .menu-hoja { display: flex; flex-direction: column; gap: var(--s-300); padding: var(--s-300) var(--s-200); overflow: hidden auto; }
 .boton-icono.menu-cerrar { display: none; }
-.menu-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-50); } /* la fila no crece con su nombre */
+.menu-lista { --pastilla: #ecebe8; --pastilla-borde: rgba(28, 25, 23, .06); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-50); } /* la fila no crece con su nombre */
 .menu-lista a {
   position: relative; display: flex; align-items: center; gap: var(--s-100); min-height: 44px; padding: var(--s-75) var(--s-100); border-radius: var(--r-lg);
   color: var(--tenue); text-decoration: none; white-space: nowrap; transition: background-color .3s var(--curva), color .3s var(--curva);
 }
 .menu-lista a:hover { background: var(--fondo); color: var(--texto); }
 /* Vista actual: fondo, texto fuerte y un punto del acento (no solo color) */
-.menu-lista a[aria-current="page"] { background: #f1f0ee; color: var(--texto); font-weight: 600; }
+.menu-lista a[aria-current="page"] { background: var(--pastilla); color: var(--texto); font-weight: 600; }
 .menu-lista a[aria-current="page"]::after { content: ""; position: absolute; right: var(--s-100); top: calc(50% - 3px); width: 6px; height: 6px; border-radius: var(--r-full); background: var(--acento); }
+/* Pastilla que sigue al cursor (o al foco) entre las vistas, con un leve tirón hacia él (--tiron, de app.js), y
+   vuelve a la vista actual (guía «anchor-positioning-tab-underline»). Sin anchor positioning quedan los fondos de arriba. */
+@supports (anchor-name: --a) {
+  .menu-lista { position: relative; }
+  .menu-lista::before {
+    content: ""; position: absolute; position-anchor: --menu-pastilla; pointer-events: none;
+    top: anchor(top); bottom: anchor(bottom); left: anchor(left); right: anchor(right); translate: 0 var(--tiron, 0px);
+    border-radius: var(--r-lg); background: var(--pastilla); box-shadow: inset 0 0 0 1px var(--pastilla-borde);
+  }
+  .menu-lista a:is([aria-current="page"], :hover, :focus-visible) { anchor-name: --menu-pastilla; background: none; }
+  .menu-lista:has(a:is(:hover, :focus-visible)) a[aria-current="page"]:not(:hover, :focus-visible) { anchor-name: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-lista::before { transition: top .5s var(--curva), bottom .5s var(--curva), left .5s var(--curva), right .5s var(--curva), translate .5s var(--curva); }
+  }
+  @media (forced-colors: active) {
+    .menu-lista::before { background: Highlight; opacity: .3; }
+  }
+}
 .menu-pie { display: grid; gap: var(--s-75); margin-top: auto; }
 .menu-pie a { display: inline-flex; align-items: center; min-height: 44px; color: var(--acento); text-underline-offset: .2em; }
 
@@ -158,7 +175,7 @@ i[data-icon] svg { width: 1.25em; height: 1.25em; }
 .contenido { grid-area: contenido; min-width: 0; padding: var(--s-400) var(--s-400) var(--s-700); container-type: inline-size; view-transition-name: contenido; }
 .vista { display: grid; gap: var(--s-300); max-width: 1280px; margin-inline: auto; }
 .vista-cabeza { display: grid; gap: var(--s-100); max-width: 760px; }
-.vista-cabeza h1:focus { outline: none; }
+.vista h1:focus { outline: none; }
 .bloque-titulo { margin-bottom: var(--s-200); }
 
 /* ---------- Botones ---------- */
@@ -187,9 +204,11 @@ i[data-icon] svg { width: 1.25em; height: 1.25em; }
 /* ---------- Resumen ---------- */
 .tg-datos { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-100) var(--s-300); color: var(--tenue); }
 .tg-datos b { color: var(--texto); font-weight: 600; margin-right: var(--s-50); }
-.resumen-grilla { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-300); align-items: stretch; }
-/* Contexto: verde azulado oscuro con texto claro en los dos modos */
-.contexto { display: flex; flex-direction: column; gap: var(--s-200); padding: var(--s-400); border-radius: var(--r-2xl); background: #0f2f2c; color: #f5f5f4; border: 1px solid #1f4a45; }
+/* Contexto, bajo el globo: verde azulado oscuro con texto claro en los dos modos; el texto a la izquierda y la
+   franja a la derecha, a la altura de todo el texto */
+.contexto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; gap: var(--s-200) var(--s-400); padding: var(--s-400); border-radius: var(--r-2xl); background: #0f2f2c; color: #f5f5f4; border: 1px solid #1f4a45; }
+.contexto > :not(.problema-franja) { grid-column: 1; }
+.contexto .problema-franja { grid-column: 2; grid-row: 1 / span 4; }
 .contexto .body-3 { color: rgba(245, 245, 244, .78); }
 /* Franja: crecimiento 2022–2023 de cada región, de mayor a menor; alto lineal desde cero, extremos en verde y
    una línea discontinua con el crecimiento del país. Crece con el espacio que sobre. */
@@ -375,10 +394,10 @@ i[data-icon] svg { width: 1.25em; height: 1.25em; }
 .descargas a:hover { border-color: var(--tenue); }
 
 /* ---------- Según el ancho del contenido (no de la pantalla): con el menú al lado, el espacio es menor ---------- */
-@container (max-width: 980px) {
-  .resumen-grilla { grid-template-columns: minmax(0, 1fr); }
-}
 @container (max-width: 880px) {
+  /* El problema en una columna: la franja entre los párrafos, como en el orden del HTML */
+  .contexto { grid-template-columns: minmax(0, 1fr); }
+  .contexto .problema-franja { grid-column: 1; grid-row: auto; min-height: 160px; }
   /* Una columna: el mapa deja de estar fijo y recupera su alto */
   .explorar-grilla { grid-template-columns: minmax(0, 1fr); }
   .mapa-tarjeta { position: static; }
@@ -394,6 +413,7 @@ i[data-icon] svg { width: 1.25em; height: 1.25em; }
   .control { grid-template-columns: minmax(0, 1fr); min-width: 0; flex: 1 1 100%; }
   .anios-fila { --col-anio: minmax(0, 1fr); min-width: 0; grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "anios anios anios" "marcas marcas marcas" "ant sig play"; }
   .anios-fila [data-play] { justify-self: start; }
+  .control-modelo .segmentado button { flex: 1; min-width: 0; padding: var(--s-50) var(--s-100); }
 }
 @container (max-width: 520px) {
   /* Las columnas son angostas: sobre los años quedan solo las rayas y los nombres van en una leyenda */
@@ -419,11 +439,9 @@ i[data-icon] svg { width: 1.25em; height: 1.25em; }
   .menu-scroller { scroll-behavior: smooth; }
 }
 @media (max-width: 720px) {
-  /* La barra se parte en dos filas: menú, marca y modo arriba (la marca puede ir en dos líneas); el modelo a
-     todo el ancho abajo. En cuadrícula y no con flex-wrap, que bajaría ☾ antes de achicar la marca. */
-  .barra { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; row-gap: var(--s-75); padding: var(--s-75) var(--s-200); }
-  .barra-modelo { order: 1; grid-column: 1 / -1; }
-  .segmentado.barra-modelo button { flex: 1; padding: var(--s-50) var(--s-100); }
+  /* Barra: menú, marca y modo en una fila (la marca puede ir en dos líneas). En cuadrícula y no con flex, para
+     que ☾ no se corra antes de achicar la marca. */
+  .barra { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; padding: var(--s-75) var(--s-200); }
   .marca-texto .caption-5 { display: none; }
   .heading-4 { font-size: 1.5rem; line-height: 2rem; }
   .contexto { padding: var(--s-300); }
@@ -450,8 +468,8 @@ i[data-icon] svg { width: 1.25em; height: 1.25em; }
     --acento: #2dd4bf; --acento-suave: rgba(45, 212, 191, .16);
     --pierde: #fb923c; --pierde-suave: rgba(251, 146, 60, .16); --proy: #fbbf24; color-scheme: dark; }
   :root:not([data-tema="claro"]) .segmentado,
-  :root:not([data-tema="claro"]) .anios,
-  :root:not([data-tema="claro"]) .menu-lista a[aria-current="page"] { background: #221e1c; }
+  :root:not([data-tema="claro"]) .anios { background: #221e1c; }
+  :root:not([data-tema="claro"]) .menu-lista { --pastilla: #2c2724; --pastilla-borde: rgba(255, 255, 255, .07); }
   :root:not([data-tema="claro"]) .esqueleto { background: linear-gradient(90deg, #221e1c 0 40%, #2c2724 50%, #221e1c 60% 100%) 0 0 / 300% 100%; }
   :root:not([data-tema="claro"]) .etiqueta { background: #221e1c; }
   :root:not([data-tema="claro"]) .etiqueta.proyeccion { background: rgba(251, 191, 36, .16); }
@@ -466,8 +484,8 @@ i[data-icon] svg { width: 1.25em; height: 1.25em; }
   --acento: #2dd4bf; --acento-suave: rgba(45, 212, 191, .16);
   --pierde: #fb923c; --pierde-suave: rgba(251, 146, 60, .16); --proy: #fbbf24; color-scheme: dark; }
 :root[data-tema="oscuro"] .segmentado,
-:root[data-tema="oscuro"] .anios,
-:root[data-tema="oscuro"] .menu-lista a[aria-current="page"] { background: #221e1c; }
+:root[data-tema="oscuro"] .anios { background: #221e1c; }
+:root[data-tema="oscuro"] .menu-lista { --pastilla: #2c2724; --pastilla-borde: rgba(255, 255, 255, .07); }
 :root[data-tema="oscuro"] .esqueleto { background: linear-gradient(90deg, #221e1c 0 40%, #2c2724 50%, #221e1c 60% 100%) 0 0 / 300% 100%; }
 :root[data-tema="oscuro"] .etiqueta { background: #221e1c; }
 :root[data-tema="oscuro"] .etiqueta.proyeccion { background: rgba(251, 191, 36, .16); }

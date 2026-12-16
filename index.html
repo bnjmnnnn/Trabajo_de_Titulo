@@ -23,16 +23,13 @@
   <a class="saltar button-sm" href="#contenido">Saltar al contenido</a>
 
   <div class="app">
-    <!-- Barra superior: ☰ en la columna del menú, marca, modelo (rige en todas las vistas) y modo claro/oscuro -->
+    <!-- Barra superior: ☰ en la columna del menú, marca y modo claro/oscuro -->
     <header class="barra">
       <button class="boton-icono barra-menu" type="button" data-menu-abrir aria-expanded="false" aria-controls="menu" aria-label="Abrir menú"><i data-icon="list"></i></button>
       <a class="marca" href="#resumen">
         <svg class="marca-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" /><path d="M14 6h4v4h-2v6h3v4h-3v6h-2z" /></svg>
         <span class="marca-texto"><span class="title-3">Inmigración por región</span><span class="caption-5 tenue">Trabajo de Título</span></span>
       </a>
-      <div class="segmentado barra-modelo" role="radiogroup" aria-label="Modelo" data-modelos>
-        <span class="segmentado-pastilla" aria-hidden="true"></span>
-      </div>
       <button class="nav-tema" type="button" aria-label="Cambiar a modo oscuro"></button>
     </header>
 
@@ -59,28 +56,24 @@
     <main id="contenido" class="contenido">
       <!-- Resumen -->
       <section class="vista" id="resumen" data-vista aria-labelledby="t-resumen">
-        <header class="vista-cabeza">
-          <h1 class="heading-4" id="t-resumen" tabindex="-1">Modelos de predicción de conteo y distribución de personas inmigrantes</h1>
-          <ul class="tg-datos" aria-label="En cifras">
-            <li><b>2</b> modelos</li>
-            <li><b>16</b> regiones</li>
-            <li><b data-rango></b></li>
-          </ul>
-        </header>
-
-        <div class="resumen-grilla">
-          <!-- Globo con las cifras de cada región -->
-          <section class="tg tarjeta" data-tg aria-labelledby="t-globo">
-            <h2 class="heading-6 tg-titulo" id="t-globo">Cada región en el registro 2023</h2>
-            <div class="tg-globo" data-escena>
-              <canvas data-globo aria-hidden="true"></canvas>
-              <div class="tg-pines" data-pines></div>
-              <div class="zoom" role="group" aria-label="Tamaño del globo" data-zoom>
-                <button class="chip button-xsm" type="button" data-zoom-paso="1"><i data-icon="plus"></i>Acercar</button>
-                <button class="chip button-xsm" type="button" data-zoom-paso="-1"><i data-icon="minus"></i>Alejar</button>
-              </div>
+        <!-- Globo grande con las cifras de cada región; a su lado, el título y la tarjeta de la región elegida -->
+        <section class="tg" data-tg aria-labelledby="t-resumen">
+          <div class="tg-globo" data-escena>
+            <canvas data-globo aria-hidden="true"></canvas>
+            <div class="tg-pines" data-pines></div>
+            <div class="zoom" role="group" aria-label="Tamaño del globo" data-zoom>
+              <button class="chip button-xsm" type="button" data-zoom-paso="1"><i data-icon="plus"></i>Acercar</button>
+              <button class="chip button-xsm" type="button" data-zoom-paso="-1"><i data-icon="minus"></i>Alejar</button>
             </div>
-            <div class="tg-tarjeta" data-tarjeta role="group" aria-roledescription="carrusel" aria-label="Cifras de cada región">
+          </div>
+          <div class="tg-texto">
+            <h1 id="t-resumen" tabindex="-1">Modelos de predicción de conteo y distribución de personas inmigrantes</h1>
+            <ul class="tg-datos" aria-label="En cifras">
+              <li><b>2</b> modelos</li>
+              <li><b>16</b> regiones</li>
+              <li><b data-rango></b></li>
+            </ul>
+            <div class="tg-tarjeta tarjeta" data-tarjeta role="group" aria-roledescription="carrusel" aria-label="Cifras de cada región">
               <div class="tg-controles">
                 <button class="tg-recorrido" type="button" data-recorrido></button>
                 <button class="tg-flecha" type="button" data-prev aria-label="Región anterior"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg></button>
@@ -89,18 +82,18 @@
               <div class="tg-diapo" data-diapo role="group" aria-roledescription="diapositiva"></div>
               <p class="tg-nota">El registro corresponde a la estimación oficial. La proyección muestra un escenario con las condiciones promedio de 2021 a 2023.</p>
             </div>
-            <svg class="tg-linea" data-linea aria-hidden="true"><line data-l1 x1="0" y1="0" x2="0" y2="0" /><circle data-l2 r="4" cx="0" cy="0" /></svg>
-          </section>
+          </div>
+          <svg class="tg-linea" data-linea aria-hidden="true"><line data-l1 x1="0" y1="0" x2="0" y2="0" /><circle data-l2 r="4" cx="0" cy="0" /></svg>
+        </section>
 
-          <!-- Contexto: por qué hace falta una cifra por región -->
-          <article class="contexto" aria-labelledby="t-contexto">
-            <h2 class="heading-5" id="t-contexto">El problema</h2>
-            <p class="body-3">La llegada de personas inmigrantes cambia de un año a otro y no se reparte por igual entre las regiones. Sin cifras anticipadas, los servicios públicos reaccionan tarde: faltan cupos escolares, horas médicas y viviendas cuando la población ya llegó.</p>
-            <p class="body-3" data-problema-cifras></p>
-            <figure class="problema-franja" data-problema-franja></figure>
-            <p class="body-3">Por eso este trabajo estima, región por región, cuántas personas habrá y cómo cambia su parte del total, y prueba cada modelo contra el último año registrado antes de proyectar.</p>
-          </article>
-        </div>
+        <!-- Contexto: por qué hace falta una cifra por región -->
+        <article class="contexto" aria-labelledby="t-contexto">
+          <h2 class="heading-5" id="t-contexto">El problema</h2>
+          <p class="body-3">La llegada de personas inmigrantes cambia de un año a otro y no se reparte por igual entre las regiones. Sin cifras anticipadas, los servicios públicos reaccionan tarde: faltan cupos escolares, horas médicas y viviendas cuando la población ya llegó.</p>
+          <p class="body-3" data-problema-cifras></p>
+          <figure class="problema-franja" data-problema-franja></figure>
+          <p class="body-3">Por eso este trabajo estima, región por región, cuántas personas habrá y cómo cambia su parte del total, y prueba cada modelo contra el último año registrado antes de proyectar.</p>
+        </article>
 
         <section aria-labelledby="t-cifras">
           <h2 class="heading-6 bloque-titulo" id="t-cifras">Cifras clave</h2>
@@ -112,10 +105,20 @@
       <section class="vista" id="explorar" data-vista aria-labelledby="t-explorar" hidden>
         <header class="vista-cabeza">
           <h1 class="heading-4" id="t-explorar" tabindex="-1">Explorar</h1>
-          <p class="body-3 tenue">Elige el año y la región. El mapa, las cifras y el ranking cambian juntos.</p>
+          <p class="body-3 tenue">Elige el modelo, la región y el año. El mapa, las cifras y el ranking cambian juntos.</p>
         </header>
 
         <div class="herramientas tarjeta">
+          <div class="control control-modelo">
+            <p class="caption-3 tenue" id="lbl-modelo">Modelo</p>
+            <div class="segmentado" role="radiogroup" aria-labelledby="lbl-modelo" data-modelos>
+              <span class="segmentado-pastilla" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="control control-region">
+            <label class="caption-3 tenue" for="f-region">Región</label>
+            <select class="selector body-5" id="f-region" data-region><option value="">Todas las regiones</option></select>
+          </div>
           <div class="control control-anios">
             <p class="caption-3 tenue" id="lbl-anio">Año</p>
             <div class="anios-fila">
@@ -127,10 +130,6 @@
               <button class="boton-icono" type="button" data-paso="1" aria-label="Año siguiente"><i data-icon="caret-right"></i></button>
               <button class="boton boton-secundario button-sm" type="button" data-play aria-pressed="false"><i data-icon="play"></i><span>Recorrer años</span></button>
             </div>
-          </div>
-          <div class="control control-region">
-            <label class="caption-3 tenue" for="f-region">Región</label>
-            <select class="selector body-5" id="f-region" data-region><option value="">Todas las regiones</option></select>
           </div>
         </div>
 

@@ -1,10 +1,10 @@
 /* Globo del resumen: las regiones de Chile y la tarjeta de cifras de cada una. Usa los colores y textos de estilos.css. */
-.tg { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: center;
-  gap: var(--s-200) var(--s-300); padding: var(--s-300); overflow: hidden; container-type: inline-size; }
-.tg-titulo { grid-column: 1 / -1; }
+/* Abre la vista como lo hacía la portada: el globo grande a la izquierda; el título y la tarjeta, a la derecha */
+.tg { position: relative; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center;
+  gap: clamp(16px, 3cqi, 64px); container-type: inline-size; }
 
 /* Globo */
-.tg-globo { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 420px; justify-self: center; }
+.tg-globo { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: min(78svh, 760px); justify-self: center; }
 .tg-globo canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
 .tg-globo canvas:active { cursor: grabbing; }
 .tg-pines { position: absolute; inset: 0; pointer-events: none; }
@@ -15,8 +15,12 @@
   transition: transform .3s var(--curva), background-color .3s var(--curva); }
 .tg-pin.on::before { background: var(--texto); transform: scale(1.6); box-shadow: 0 0 0 1.5px var(--fondo), 0 0 0 5px color-mix(in srgb, var(--texto) 22%, transparent); }
 
+/* Texto */
+.tg-texto { display: grid; gap: var(--s-300); align-content: center; min-width: 0; }
+.tg h1 { font-size: clamp(1.75rem, 3.4cqi, 2.75rem); line-height: 1.1; font-weight: 600; letter-spacing: -.02em; }
+
 /* Tarjeta */
-.tg-tarjeta { display: grid; gap: var(--s-200); }
+.tg-tarjeta { display: grid; gap: var(--s-200); padding: var(--s-300); }
 .tg-controles { display: flex; align-items: center; gap: var(--s-75); }
 .tg-controles button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-75); height: 36px; border: 1px solid var(--borde);
   border-radius: var(--r-full); background: transparent; color: var(--texto); transition: background-color .3s var(--curva); }
@@ -42,14 +46,16 @@
 .tg-linea line { stroke: var(--tenue); stroke-width: 1; opacity: .6; }
 .tg-linea circle { fill: var(--fondo); stroke: var(--tenue); stroke-width: 1.5; }
 
-/* Con poco ancho, el globo arriba y la tarjeta debajo (sin la línea que los une) */
-@container (max-width: 620px) {
-  .tg-globo { grid-column: 1 / -1; max-width: 420px; }
-  .tg-tarjeta { grid-column: 1 / -1; }
+/* Con poco ancho, una columna: título y cifras, el globo y debajo la tarjeta (sin la línea que los une) */
+@container (max-width: 760px) {
+  .tg { grid-template-columns: minmax(0, 1fr); gap: var(--s-300); }
+  .tg-texto { display: contents; }
+  .tg-globo { order: 1; max-width: 520px; }
+  .tg-tarjeta { order: 2; }
   .tg-linea { display: none; }
 }
 @media (max-width: 560px) {
-  .tg { padding: var(--s-200); }
+  .tg-tarjeta { padding: var(--s-200); }
   .tg-cifras { gap: var(--s-100); }
 }
 @media (pointer: coarse) {
