@@ -3,7 +3,7 @@ import { cargarModelos, ARCHIVOS, fmtNum, sumar } from './datos.js';
 import { crearMapa } from '../motor/mapa3d.js';
 import { crearMapa2D } from '../motor/mapa2d.js';
 import { geo, NOMBRE, CODIGOS, mezclar, esc } from '../motor/core.js';
-import { esOscuro, alCambiarSistema } from './tema.js';
+import { oscuridad, alCambiarOscuridad } from './tema.js';
 import { icono, ponerIconos } from './iconos.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -11,8 +11,9 @@ const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ORIGEN = { registro: 'Registro', prueba: 'Prueba del modelo', proyeccion: 'Proyección (escenario)' };
 const ORIGEN_CORTO = { registro: 'registro', prueba: 'prueba', proyeccion: 'proyección' };
 const origen = (m, a) => (a.origen === 'proyeccion' && m.etiquetaProy) || ORIGEN[a.origen];
-// Colores del mapa, el ranking y la serie por modo: en oscuro lo bajo es oscuro y lo alto brilla. Al cambiar de
-// modo se repintan en su lugar, sin recargar la página (así nada se mueve ni vuelve a animarse).
+// Colores del mapa, el ranking y la serie por modo: en oscuro lo bajo es oscuro y lo alto brilla. Cada color va en
+// par [claro, oscuro]: en el DOM y en el mapa 2D lo mezcla el CSS con --oscuro, como al resto de la página; el 3D lo
+// mezcla aquí con la oscuridad de cada cuadro. Así todo sigue al interruptor mientras se arrastra.
 const COLORES = {
   claro: {
     SEC: ['#e6f4f1', '#a7dccf', '#4db3a2', '#0f766e', '#0b4a45'], GANA: ['#e6f4f1', '#7cc8b8', '#0f766e'],
@@ -25,7 +26,11 @@ const COLORES = {
     sinDato: '#2e2a27', borde: { color: '#f5f5f4', opacidad: 0.3 }
   }
 };
-let col = COLORES[esOscuro() ? 'oscuro' : 'claro'];
+const par = (clave, t) => [mezclar(COLORES.claro[clave], t), mezclar(COLORES.oscuro[clave], t)];
+const enCss = ([claro, oscuro]) => `color-mix(in oklab, ${claro}, ${oscuro} var(--o))`;
+const SIN_DATO = [COLORES.claro.sinDato, COLORES.oscuro.sinDato];
+const { claro: { borde: B0 }, oscuro: { borde: B1 } } = COLORES;
+const borde3d = (p) => ({ color: mezclar([B0.color, B1.color], p), opacidad: B0.opacidad + (B1.opacidad - B0.opacidad) * p });
 
 const fmt = (m, x) => `${fmtNum(x, m.decimales, m.escala === 'divergente')} ${m.unidad}`;
 
@@ -121,8 +126,8 @@ const largo = (vs) => { const mx = Math.max(...vs.map(Math.abs)); return (v) => 
 // Un valor que se muestra como cero (0,00) no gana ni pierde: va sin signo y con barra neutra.
 const esCero = (m, v) => Math.abs(v) < 0.5 / 10 ** m.decimales;
 function color(m, a, v, t) {
-  if (m.escala === 'divergente') return mezclar(v < 0 ? col.PIERDE : col.GANA, t);
-  return mezclar(a.origen === 'proyeccion' ? col.PROY : col.SEC, 0.08 + t * 0.92);
+  if (m.escala === 'divergente') return par(v < 0 ? 'PIERDE' : 'GANA', t);
+  return par(a.origen === 'proyeccion' ? 'PROY' : 'SEC', 0.08 + t * 0.92);
 }
 
 // ---------- Mapas: 3D (Three.js, el de partida) y 2D (SVG, a elección); los dos con la misma interfaz ----------
@@ -132,13 +137,17 @@ const lienzo3d = $('[data-mapa3d]'), svg2d = $('[data-mapa2d]');
 const mapa2d = crearMapa2D({ svg: svg2d, geo, alSeleccionar, alHover });
 const mapa3d = crearMapa({
   canvas: lienzo3d, capaEtiquetas: $('.escena .capa'), geo,
-  tema: { material: 'solido', borde: col.borde, orientacion: 'vertical', escalaAltura: 4.2, sinDato: col.sinDato,
+  tema: { material: 'solido', borde: borde3d(oscuridad()), orientacion: 'vertical', escalaAltura: 4.2, sinDato: mezclar(SIN_DATO, oscuridad()),
     inclinacion: { horizontal: [0.78, 0.62], vertical: [0.9, 0.44] } },
   alSeleccionar, alHover
 });
+mapa2d.setColores({ sinDato: enCss(SIN_DATO) });
 const mapas = [mapa2d, mapa3d];
+// Los datos del mapa con el color resuelto: para el SVG, la mezcla del CSS; para el 3D, la de este cuadro.
+const resolver = (d, f) => new Map([...d].map(([c, x]) => [c, x && { ...x, color: f(x.color) }]));
+const en3d = (d) => { const p = oscuridad(); return resolver(d, (c) => mezclar(c, p)); };
 const mapa = { // lo que se le pide «al mapa» llega a los dos: así cambiar de uno a otro no pierde el estado
-  actualizar: (d, o) => { mapa2d.actualizar(d); mapa3d.actualizar(mapa3dVisto ? d : plano(d), mapa3dVisto ? o : { ms: 0 }); },
+  actualizar: (d, o) => { mapa2d.actualizar(resolver(d, enCss)); mapa3d.actualizar(mapa3dVisto ? en3d(d) : plano(d), mapa3dVisto ? o : { ms: 0 }); },
   vista: (n, ms) => mapas.forEach((m) => m.vista(n, ms)),
   enfocarRegion: (c) => mapas.forEach((m) => m.enfocarRegion(c)),
   setSeleccion: (c) => mapas.forEach((m) => m.setSeleccion(c)),
@@ -147,7 +156,7 @@ const mapa = { // lo que se le pide «al mapa» llega a los dos: así cambiar de
 // Entrada del 3D: la primera vez que se ve, las regiones crecen desde el plano y toman su color (1,2 s, una vez).
 // Con «Reducir movimiento» aparecen ya en su altura y su color.
 let mapa3dVisto = reducido, datosMapa = new Map();
-const plano = (d) => new Map([...d].map(([c, x]) => [c, x && { t: 0, color: col.sinDato }]));
+const plano = (d) => new Map([...d].map(([c, x]) => [c, x && { t: 0, color: mezclar(SIN_DATO, oscuridad()) }]));
 function rotular(c, pos) {
   const r = $('.rotulo'); r.hidden = !c || !pos; if (!c || !pos) return;
   const x = anioAct().valores.get(c), caja = $('.escena').getBoundingClientRect();
@@ -177,7 +186,7 @@ function pintarTipo() {
   if (es3d && lienzo3d.offsetParent) requestAnimationFrame(() => {
     // El lienzo estaba oculto: se encuadra con su tamaño real y, la primera vez, las regiones crecen.
     if (est.sel) mapa3d.enfocarRegion(est.sel); else mapa3d.vista(chips.find((x) => x.getAttribute('aria-pressed') === 'true')?.dataset.vistaMapa ?? 'general', 0);
-    if (!mapa3dVisto) { mapa3dVisto = true; mapa3d.actualizar(datosMapa, { ms: 1200 }); }
+    if (!mapa3dVisto) { mapa3dVisto = true; mapa3d.actualizar(en3d(datosMapa), { ms: 1200 }); }
   });
 }
 tipoMapa.addEventListener('click', (e) => {
@@ -328,7 +337,7 @@ function detalle() {
     <div class="detalle-datos">${datos.join('')}</div>
     <ol class="serie" aria-label="Valor por año">${serie.map((v, k) => {
       const y = m.anios[k], cero = v == null || esCero(m, v);
-      const c2 = cero ? 'var(--tenue)' : color(m, y, v, e.t(v));
+      const c2 = cero ? 'var(--tenue)' : enCss(color(m, y, v, e.t(v)));
       return `<li class="${k === est.i ? 'ahora' : ''} ${v < 0 && !cero ? 'neg' : ''}"><button type="button" data-k="${k}" aria-label="${y.anio}: ${v == null ? 'sin dato' : esc(fmt(m, v))}">
         <i style="--h:${Math.max(0.04, v == null ? 0 : lin(v)).toFixed(3)};--c:${c2}"></i></button><span class="caption-5 num">${y.anio}</span></li>`;
     }).join('')}</ol>`;
@@ -372,8 +381,9 @@ function render(cambioModelo = false, msMapa = 700) {
   mapa.actualizar(datosMapa, { ms: msMapa });
 
   // Leyenda
-  const rampa = m.escala === 'divergente' ? [...col.PIERDE].reverse().concat(col.GANA.slice(1)) : a.origen === 'proyeccion' ? col.PROY : col.SEC;
-  $('[data-leyenda]').innerHTML = `<div class="leyenda-barra" style="background:linear-gradient(90deg,${rampa.join(',')})"></div>
+  const rampa = (k) => (m.escala === 'divergente' ? [...COLORES[k].PIERDE].reverse().concat(COLORES[k].GANA.slice(1)) : COLORES[k][a.origen === 'proyeccion' ? 'PROY' : 'SEC']);
+  const oscura = rampa('oscuro'), pasos = rampa('claro').map((c, k) => enCss([c, oscura[k]]));
+  $('[data-leyenda]').innerHTML = `<div class="leyenda-barra" style="background:linear-gradient(90deg,${pasos.join(',')})"></div>
     <div class="leyenda-ext caption-5 num">${m.escala === 'divergente'
       ? `<span>pierde ${esc(fmt(m, -e.max))}</span><span>0</span><span>gana ${esc(fmt(m, e.max))}</span>`
       : `<span>${fmtNum(e.min)}</span><span>escala logarítmica</span><span>${fmtNum(e.max)} personas</span>`}</div>`;
@@ -392,7 +402,7 @@ function render(cambioModelo = false, msMapa = 700) {
     const barra = b.querySelector('.fila-barra');
     barra.classList.toggle('neg', x.v < 0 && !cero);
     barra.style.setProperty('--x', Math.max(0.02, lin(x.v)).toFixed(3));
-    barra.style.setProperty('--c', cero ? 'var(--tenue)' : color(m, a, x.v, Math.max(0.35, e.t(x.v))));
+    barra.style.setProperty('--c', cero ? 'var(--tenue)' : enCss(color(m, a, x.v, Math.max(0.35, e.t(x.v)))));
     const val = b.querySelector('.fila-val');
     if (cambioModelo) delete val.dataset.v;
     contar(val, x.v, (y) => fmtNum(y, m.decimales, m.escala === 'divergente'));
@@ -476,10 +486,9 @@ document.addEventListener('click', (e) => {
   location.hash = a.hash;
 });
 
-// Cambio de modo (botón o sistema): el CSS ya cambió; aquí se repintan el mapa y las barras en 300 ms, en su lugar.
-function cambiarTema() {
-  col = COLORES[esOscuro() ? 'oscuro' : 'claro'];
-  mapa.setColores({ borde: col.borde, sinDato: col.sinDato });
-  render(false, 300);
-}
-addEventListener('tema', cambiarTema); alCambiarSistema(cambiarTema);
+// Cambio de modo (interruptor, arrastre o sistema): el DOM y el mapa 2D lo siguen con el CSS; el 3D se repinta en
+// cada cuadro en que cambia la oscuridad, en su lugar. Oculto, espera: al abrir el explorador, render() lo pone al día.
+alCambiarOscuridad((p) => {
+  mapa3d.setColores({ borde: borde3d(p), sinDato: mezclar(SIN_DATO, p) });
+  if (lienzo3d.offsetParent) mapa3d.actualizar(mapa3dVisto ? en3d(datosMapa) : plano(datosMapa), { ms: 0 });
+});

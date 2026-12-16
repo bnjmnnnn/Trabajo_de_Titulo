@@ -1,7 +1,7 @@
 // modo.js — interruptor de modo claro/oscuro de la barra. Un clic o Espacio (el <input> nativo) y las flechas lo
 // cambian; arrastrado, fija --oscuro en línea (de 0 a 1) y la página se oscurece o aclara de a poco. Al soltarlo queda
 // en el modo más cercano y el CSS anima el resto del camino. Los colores y el ícono los pone estilos.css.
-import { esOscuro, fijarTema, alCambiarSistema } from './tema.js';
+import { esOscuro, fijarTema, alCambiarSistema, seguirOscuridad } from './tema.js';
 
 const raiz = document.documentElement;
 const caja = document.querySelector('.modo');
@@ -53,6 +53,7 @@ caja.addEventListener('pointermove', (e) => {
   arrastre.arrastrando = true;
   raiz.classList.add('modo-arrastre');
   raiz.style.setProperty('--oscuro', limitar(arrastre.p + dx / recorrido()).toFixed(3));
+  seguirOscuridad(); // el globo y el mapa 3D siguen al dedo
   // Estiramiento de la lente según la velocidad; vuelve a su forma si el dedo se detiene
   if (!reducido.matches) {
     const v = Math.abs(e.clientX - arrastre.ultimoX) / Math.max(1, e.timeStamp - arrastre.ultimoT);
