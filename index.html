@@ -30,7 +30,27 @@
         <svg class="marca-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" /><path d="M14 6h4v4h-2v6h3v4h-3v6h-2z" /></svg>
         <span class="marca-texto"><span class="title-3">Inmigración por región</span><span class="caption-5 tenue">Trabajo de Título</span></span>
       </a>
-      <button class="nav-tema" type="button" aria-label="Cambiar a modo oscuro"></button>
+      <!-- Modo claro/oscuro: interruptor; se hace clic, se arrastra o se usa con Espacio y las flechas (modo.js) -->
+      <label class="modo" title="Modo oscuro">
+        <input type="checkbox" switch role="switch" aria-label="Modo oscuro" />
+        <span class="modo-pista" aria-hidden="true">
+          <span class="modo-perilla">
+            <svg class="modo-icono" viewBox="0 0 24 24">
+              <defs><mask id="modo-mascara"><rect x="-4" y="-4" width="32" height="32" fill="#fff" /><circle class="modo-sombra" cx="12" cy="12" r="5.4" fill="#000" /></mask></defs>
+              <path class="modo-rayos" d="M19.5 12H22M17.3 17.3l1.77 1.77M12 19.5V22M6.7 17.3l-1.77 1.77M4.5 12H2M6.7 6.7 4.93 4.93M12 4.5V2M17.3 6.7l1.77-1.77" />
+              <circle class="modo-corona" cx="12" cy="12" r="6.6" />
+              <circle class="modo-astro" cx="12" cy="12" r="5" mask="url(#modo-mascara)" />
+              <circle class="modo-silueta" cx="12" cy="12" r="5" />
+            </svg>
+          </span>
+        </span>
+        <svg class="modo-filtros" aria-hidden="true" focusable="false">
+          <filter id="lente-liquida" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+            <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27x%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23000%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23f00%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27y%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23000%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%230f0%27%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%27d%27%3E%3CfeGaussianBlur%20stdDeviation%3D%2710%27%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27url(%23x)%27%2F%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27url(%23y)%27%20style%3D%27mix-blend-mode%3Ascreen%27%2F%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%2750%27%20r%3D%2728%27%20fill%3D%27%23808080%27%20filter%3D%27url(%23d)%27%2F%3E%3C%2Fsvg%3E" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="mapa" />
+            <feDisplacementMap in="SourceGraphic" in2="mapa" scale="16" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </svg>
+      </label>
     </header>
 
     <!-- Menú de vistas: barra lateral en pantallas anchas (se contrae a solo íconos); panel que se desliza en las angostas -->

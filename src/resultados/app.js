@@ -1,7 +1,7 @@
 // app.js — la plataforma: menú lateral (se contrae a íconos; panel deslizable en pantallas angostas), vistas con su propio enlace y
-// botón de modo claro/oscuro. No sabe nada de los datos: main.js escucha el evento «vista» si lo necesita.
-import { icono, ponerIconos } from './iconos.js';
-import { esOscuro, fijarTema } from './tema.js';
+// el interruptor de modo de la barra (modo.js). No sabe nada de los datos: main.js escucha el evento «vista» si lo necesita.
+import { ponerIconos } from './iconos.js';
+import './modo.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -123,13 +123,3 @@ menu.addEventListener('click', (e) => {
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && abierto()) cerrar(); });
 angosto.addEventListener('change', modo);
 modo();
-
-// ---------- Modo claro/oscuro ----------
-const temaBtn = $('.nav-tema');
-function pintarTema() {
-  const o = esOscuro();
-  temaBtn.innerHTML = icono(o ? 'sun' : 'moon');
-  temaBtn.setAttribute('aria-label', o ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
-}
-temaBtn.addEventListener('click', () => { fijarTema(!esOscuro()); pintarTema(); });
-pintarTema();
