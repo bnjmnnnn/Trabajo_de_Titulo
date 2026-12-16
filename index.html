@@ -36,11 +36,18 @@
         <span class="modo-pista" aria-hidden="true">
           <span class="modo-perilla">
             <svg class="modo-icono" viewBox="0 0 24 24">
-              <defs><mask id="modo-mascara"><rect x="-4" y="-4" width="32" height="32" fill="#fff" /><circle class="modo-sombra" cx="12" cy="12" r="5.4" fill="#000" /></mask></defs>
-              <path class="modo-rayos" d="M19.5 12H22M17.3 17.3l1.77 1.77M12 19.5V22M6.7 17.3l-1.77 1.77M4.5 12H2M6.7 6.7 4.93 4.93M12 4.5V2M17.3 6.7l1.77-1.77" />
-              <circle class="modo-corona" cx="12" cy="12" r="6.6" />
-              <circle class="modo-astro" cx="12" cy="12" r="5" mask="url(#modo-mascara)" />
-              <circle class="modo-silueta" cx="12" cy="12" r="5" />
+              <defs>
+                <radialGradient id="modo-luz-sol" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#fde68a" /><stop offset=".55" stop-color="#f59e0b" /><stop offset="1" stop-color="#d97706" /></radialGradient>
+                <radialGradient id="modo-luz-corona"><stop offset=".58" stop-color="#fffbeb" stop-opacity="0" /><stop offset=".63" stop-color="#fffbeb" /><stop offset=".74" stop-color="#fcd34d" /><stop offset=".88" stop-color="#f59e0b" stop-opacity=".5" /><stop offset="1" stop-color="#f59e0b" stop-opacity="0" /></radialGradient>
+                <mask id="modo-mascara"><rect x="-4" y="-4" width="32" height="32" fill="#fff" /><circle class="modo-sombra" cx="12" cy="12" r="7.4" fill="#000" /></mask>
+              </defs>
+              <circle class="modo-corona" cx="12" cy="12" r="11.5" fill="url(#modo-luz-corona)" />
+              <g mask="url(#modo-mascara)">
+                <circle class="modo-sol" cx="12" cy="12" r="7" fill="url(#modo-luz-sol)" />
+                <circle class="modo-luna" cx="12" cy="12" r="7" />
+              </g>
+              <circle class="modo-silueta" cx="12" cy="12" r="7" />
+              <circle class="modo-diamante" cx="12" cy="7.05" r="1.3" />
             </svg>
           </span>
         </span>

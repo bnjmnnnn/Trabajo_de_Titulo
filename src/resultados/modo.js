@@ -37,7 +37,7 @@ sincronizar();
 // ---------- Arrastre (guía «drag»): solo con el botón principal; desde 4 px de movimiento deja de ser un clic ----------
 let arrastre = null; // { x, p, arrastrando, ultimoX, ultimoT }
 let quieto;
-const recorrido = () => parseFloat(getComputedStyle(caja).getPropertyValue('--recorrido')) || 28;
+const recorrido = () => parseFloat(getComputedStyle(caja).getPropertyValue('--recorrido')); // 64px en estilos.css
 
 caja.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
