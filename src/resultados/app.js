@@ -59,6 +59,17 @@ if (!CSS.supports('animation-delay: calc(sibling-index() * 1ms)')) {
   enlaces.forEach((a, i) => { a.parentElement.style.setProperty('--i', i + 1); a.parentElement.style.setProperty('--n', enlaces.length); });
 }
 
+// Pastilla del menú: el CSS la lleva a la vista bajo el cursor; aquí solo el leve tirón hacia él (con el mouse).
+const lista = $('.menu-lista');
+if (!reducido) {
+  lista.addEventListener('pointermove', (e) => {
+    const a = e.target.closest('a'); if (!a || e.pointerType !== 'mouse') return;
+    const r = a.getBoundingClientRect();
+    lista.style.setProperty('--tiron', `${(e.clientY - (r.top + r.height / 2)) * 0.15}px`);
+  });
+  lista.addEventListener('pointerleave', () => lista.style.removeProperty('--tiron'));
+}
+
 /** ☰ dice con palabras qué hará y si el menú está expandido (o el panel abierto). */
 function pintarBoton() {
   const expandido = angosto.matches ? abierto() : !contraido();

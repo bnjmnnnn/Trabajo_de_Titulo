@@ -11,9 +11,9 @@ con modelos de aprendizaje automático. Dos modelos, cada uno con su unidad:
 16 regiones continentales, de Arica y Parinacota a Magallanes. La Metropolitana concentra ~1 de cada 2 personas.
 
 ## Cómo se recorre
-Una barra superior (modelo y modo claro u oscuro) y un menú lateral con cinco vistas: **Resumen** (globo con las
-cifras de cada región, el problema y las cifras clave), **Explorar** (año, región, mapa 3D o 2D, ranking y
-detalle), **Evidencia** (cada modelo frente a repetir el año anterior), **Metodología y decisiones** y
+Una barra superior (menú y modo claro u oscuro) y un menú lateral con cinco vistas: **Resumen** (globo grande con
+las cifras de cada región y, debajo, el problema y las cifras clave), **Explorar** (modelo, año, región, mapa 3D o
+2D, ranking y detalle), **Evidencia** (cada modelo frente a repetir el año anterior), **Metodología y decisiones** y
 **Preguntas y datos** (con las descargas). Cada vista y cada estado del explorador tienen su enlace.
 
 ## Audiencia y escena
