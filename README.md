@@ -27,6 +27,19 @@ Cloudflare Pages está conectado al repositorio de GitHub. Los pushes a `main` a
 la compilación y el despliegue de producción. Cloudflare ejecuta `npm run build`
 y publica el contenido de `dist/`.
 
+## Modo navideño
+Del 1 de diciembre al 31 de enero, Santa da una vuelta al globo del Resumen en su trineo con renos: suenan
+cascabeles, tira nieve y regalos, enciende luces en la tierra por donde pasa y saluda. Sale a los 30 segundos de abrir
+el Resumen y después cada 5 minutos. El botón «Santa» del globo cambia cada cuánto pasa (1, 2, 5 o 10 minutos), lo
+llama al momento, quita el sonido o lo apaga; la elección queda guardada en el navegador. Es decoración: no usa datos.
+- `src/hero/santa.js`: el dibujo de neón (trazados SVG).
+- `src/hero/cascabeles.js`: el sonido, sintetizado en el navegador (sin archivos de audio). Los navegadores no dejan
+  sonar nada hasta el primer clic, toque o tecla en la página: antes, Santa pasa en silencio.
+- `src/hero/navidad.js`: cuándo sale, la animación y el botón. `MODO_NAVIDENO = false` lo apaga del todo y
+  `TEMPORADA` fija las fechas.
+
+Con «Reducir movimiento» no aparece ni hay botón.
+
 ## Notas del mapa
 - Códigos de región oficiales: 15 Arica y Parinacota · 1 Tarapacá · 2 Antofagasta · 3 Atacama ·
   4 Coquimbo · 5 Valparaíso · 13 Metropolitana · 6 O'Higgins · 7 Maule · 16 Ñuble · 8 Biobío ·
