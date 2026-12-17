@@ -6,6 +6,7 @@ import tierra from 'world-atlas/land-110m.json';
 import { geo, NOMBRE, esc } from '../motor/core.js';
 import { oscuridad, leerRaiz } from '../resultados/tema.js';
 import { cargarModelos, fmtNum, sumar } from '../resultados/datos.js';
+import { crearNavidad, navidadEncendida } from './navidad.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -65,6 +66,7 @@ const proy = geoOrthographic().clipAngle(90).precision(0.6);
 const ROLL = 28;
 // R0: radio del globo entero en la tarjeta; R: el que se dibuja, R0 por el zoom. PUNTO: diámetro del pin, en px.
 let W = 1, H = 1, dpr = 1, R0 = 200, R = 200, PUNTO = 8;
+const navidad = crearNavidad(escena, MUNDO, { menu: !reducido }); // modo navideño: Santa da una vuelta al planeta cada tanto (navidad.js)
 const cam = { lon: -70.7, lat: -30 };
 let objetivo = { lon: -70.7, lat: -30 };
 function medir() {
@@ -179,6 +181,9 @@ function paso(ahora) {
   const mira = [cam.lon, cam.lat];
   // La misma oscuridad que la página (también a mitad del arrastre del interruptor) y cuánto eclipse hay
   const p = oscuridad(), eclipse = reducido ? 0 : leerRaiz('--eclipse');
+  // Modo navideño: sin «Reducir movimiento»; se apaga, se llama o se espacia desde su propio botón
+  const fiesta = !reducido && navidadEncendida();
+  if (fiesta) navidad.avanzar(ahora, { cx, cy, R, R0, lado: Math.min(W, H), dpr, proy, mira, p }); else navidad.apagar();
   g.clearRect(0, 0, W, H);
   const esfera = { type: 'Sphere' }, trazo = geoPath(proy, g);
   // Corona del eclipse: un anillo cálido que brilla alrededor del planeta, detrás de él, sin pasar del borde del lienzo
@@ -191,6 +196,7 @@ function paso(ahora) {
     luz.addColorStop(1, 'rgba(245,158,11,0)');
     g.fillStyle = luz; g.beginPath(); g.arc(cx, cy, fuera, 0, Math.PI * 2); g.fill();
   }
+  if (fiesta) navidad.dibujar(g, 'detras'); // lo que pasa por detrás: el planeta, dibujado encima, lo tapa
   // Puntos del mundo y de Chile en la cara visible: se proyectan una vez y se pintan de día, de noche o de los dos
   const visibles = (pts, buf) => {
     let n = 0;
@@ -245,6 +251,7 @@ function paso(ahora) {
     g.beginPath(); g.moveTo(p.ax, p.ay); g.lineTo(p.x, p.y); g.stroke();
     g.beginPath(); g.arc(p.ax, p.ay, 1.6, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
   });
+  if (fiesta) navidad.dibujar(g, 'delante'); // luces en la tierra, nieve, regalos y el trineo por delante
   P.forEach((p, i) => {
     const el = pines[i];
     el.style.opacity = p.vis.toFixed(2); el.style.pointerEvents = p.vis < 0.3 ? 'none' : 'auto';
