@@ -1,10 +1,10 @@
-/* Hero: globo con las regiones de Chile y la tarjeta de cifras. Usa los colores y textos de estilos.css. */
-.hero-globo { display: grid; }
-.tg { position: relative; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: center;
-  gap: clamp(16px, 3vw, 64px); padding: var(--s-900) clamp(20px, 5vw, 96px) var(--s-400); background: var(--fondo); overflow: hidden; }
+/* Globo del resumen: las regiones de Chile y la tarjeta de cifras de cada una. Usa los colores y textos de estilos.css. */
+/* Abre la vista como lo hacía la portada: el globo grande a la izquierda; el título y la tarjeta, a la derecha */
+.tg { position: relative; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center;
+  gap: clamp(16px, 3cqi, 64px); container-type: inline-size; }
 
 /* Globo */
-.tg-globo { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: min(78vh, 760px); justify-self: center; }
+.tg-globo { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: min(78svh, 760px); justify-self: center; }
 .tg-globo canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
 .tg-globo canvas:active { cursor: grabbing; }
 .tg-pines { position: absolute; inset: 0; pointer-events: none; }
@@ -15,22 +15,44 @@
   transition: transform .3s var(--curva), background-color .3s var(--curva); }
 .tg-pin.on::before { background: var(--texto); transform: scale(1.6); box-shadow: 0 0 0 1.5px var(--fondo), 0 0 0 5px color-mix(in srgb, var(--texto) 22%, transparent); }
 
+/* Modo navideño (navidad.js): el saludo de Santa, sobre él mientras cruza por delante del planeta (y sobre los botones,
+   que en celular quedan en su camino; no recibe clics). El script lo mueve. */
+.tg-jojojo { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; white-space: nowrap; color: var(--navidad);
+  font-size: clamp(1.125rem, 2.6cqi, 2rem); line-height: 1; font-weight: 700; letter-spacing: .02em;
+  text-shadow: 0 0 4px var(--navidad-halo), 0 0 14px var(--navidad-halo);
+  opacity: 0; transform: translate(-50%, -100%) scale(.8); transition: opacity .3s var(--curva), transform .5s var(--curva); }
+.tg-jojojo.on { opacity: 1; transform: translate(-50%, -100%); }
+
+/* Botón de Santa (navidad.js): abajo a la izquierda del globo, frente a Acercar y Alejar. Abre un menú con cada cuánto
+   pasa, llamarlo ahora, el sonido y apagarlo. El menú es un popover anclado al botón: sale arriba o, sin lugar, abajo */
+.tg-santa { position: absolute; left: var(--s-100); bottom: var(--s-100); z-index: 3; }
+.tg-santa .chip { display: inline-flex; align-items: center; gap: var(--s-25); color: var(--texto); anchor-name: --santa; }
+.tg-santa .chip[aria-expanded="true"] { border-color: var(--tenue); background: var(--fondo); }
+.santa-menu { position-anchor: --santa; position-area: block-start span-inline-end; position-try-fallbacks: flip-block; inset: auto;
+  margin: 0 0 var(--s-50); min-width: 13.5rem; padding: var(--s-50); border: 1px solid var(--borde); border-radius: var(--r-xl);
+  background: var(--superficie); color: var(--texto); box-shadow: 0 8px 24px rgb(0 0 0 / .14); }
+.santa-menu [focusgroup] { display: grid; }
+.santa-menu button { display: flex; align-items: center; gap: var(--s-75); width: 100%; min-height: 36px; padding: 0 var(--s-100) 0 var(--s-75);
+  border: 0; border-radius: var(--r-lg); background: none; color: inherit; font: inherit; font-size: .875rem; line-height: 1.25rem; text-align: left; }
+/* Hueco fijo a la izquierda para la marca de lo elegido */
+.santa-menu button::before { content: ""; flex: none; inline-size: 1rem; }
+.santa-menu button[aria-checked="true"]::before { content: "✓" / ""; font-weight: 700; }
+.santa-menu button:hover, .santa-menu button:focus-visible { background: var(--resalte); }
+.santa-menu hr { margin: var(--s-50) var(--s-75); border: 0; border-top: 1px solid var(--borde); }
+@media (pointer: coarse) { .santa-menu button { min-height: 44px; } }
+/* Con el globo angosto no cabe junto a Acercar y Alejar: va arriba a la izquierda y el menú se abre hacia abajo */
+@media (max-width: 440px) { .tg-santa { top: var(--s-100); bottom: auto; } }
+@media (prefers-reduced-motion: no-preference) {
+  .santa-menu { opacity: 0; translate: 0 .25rem; transition: opacity, translate, display, overlay; transition-duration: .15s; transition-behavior: allow-discrete; }
+  .santa-menu:popover-open { opacity: 1; translate: 0 0; transition-duration: .1s; @starting-style { opacity: 0; translate: 0 .25rem; } }
+}
+
 /* Texto */
 .tg-texto { display: grid; gap: var(--s-300); align-content: center; min-width: 0; }
-.tg-sobre { color: var(--tenue); font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
-.tg h1 { max-width: 20ch; font-size: clamp(2rem, 3.4vw, 3.25rem); line-height: 1.08; font-weight: 600; letter-spacing: -.02em; }
-.tg-datos { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-100) var(--s-300); color: var(--tenue); font-size: 1rem; line-height: 1.5rem; }
-.tg-datos li + li:not(:last-child) { position: relative; }
-.tg-datos li + li:not(:last-child)::before { content: ''; position: absolute; left: -12px; top: 4px; bottom: 4px; width: 1px; background: var(--borde); }
-.tg-datos b { color: var(--texto); font-weight: 600; margin-right: 4px; }
-.tg-boton { display: inline-flex; align-items: center; gap: var(--s-75); min-height: 44px; padding: var(--s-75) var(--s-300); border-radius: var(--r-full);
-  background: var(--texto); color: var(--fondo); font-weight: 600; text-decoration: none; transition: opacity .3s var(--curva); }
-.tg-boton svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--curva); }
-.tg-boton:hover { opacity: .86; }
-.tg-boton:hover svg { transform: translateX(3px); }
+.tg h1 { font-size: clamp(1.75rem, 3.4cqi, 2.75rem); line-height: 1.1; font-weight: 600; letter-spacing: -.02em; }
 
 /* Tarjeta */
-.tg-tarjeta { display: grid; gap: var(--s-200); padding: var(--s-300); border: 1px solid var(--borde); border-radius: var(--r-2xl); background: var(--superficie); }
+.tg-tarjeta { display: grid; gap: var(--s-200); padding: var(--s-300); }
 .tg-controles { display: flex; align-items: center; gap: var(--s-75); }
 .tg-controles button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-75); height: 36px; border: 1px solid var(--borde);
   border-radius: var(--r-full); background: transparent; color: var(--texto); transition: background-color .3s var(--curva); }
@@ -56,14 +78,15 @@
 .tg-linea line { stroke: var(--tenue); stroke-width: 1; opacity: .6; }
 .tg-linea circle { fill: var(--fondo); stroke: var(--tenue); stroke-width: 1.5; }
 
-@media (max-width: 960px) {
-  .tg { grid-template-columns: 1fr; padding-block: var(--s-900) var(--s-400); }
-  .tg-texto { order: 1; }
-  .tg-globo { order: 2; max-width: 520px; }
+/* Con poco ancho, una columna: título y cifras, el globo y debajo la tarjeta (sin la línea que los une) */
+@container (max-width: 760px) {
+  .tg { grid-template-columns: minmax(0, 1fr); gap: var(--s-300); }
+  .tg-texto { display: contents; }
+  .tg-globo { order: 1; max-width: 520px; }
+  .tg-tarjeta { order: 2; }
   .tg-linea { display: none; }
 }
 @media (max-width: 560px) {
-  .tg-datos li + li:not(:last-child)::before { display: none; } /* al partirse la fila, la raya quedaría suelta */
   .tg-tarjeta { padding: var(--s-200); }
   .tg-cifras { gap: var(--s-100); }
 }
@@ -72,6 +95,6 @@
   .tg-flecha { width: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tg-pin, .tg-pin::before, .tg-boton, .tg-boton svg, .tg-controles button { transition-duration: 1ms; }
+  .tg-pin, .tg-pin::before, .tg-controles button { transition-duration: 1ms; }
   .tg-cambia { animation: none; }
 }

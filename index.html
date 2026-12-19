@@ -9,8 +9,8 @@
   <meta property="og:description" content="Conteo por región con Random Forest y redistribución con Gradient Boosting, validados contra la persistencia. Proyección por región hasta 2028." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
-  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#171412" media="(prefers-color-scheme: dark)" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M14 6h4v4h-2v6h3v4h-3v6h-2z' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,206 +22,239 @@
 <body>
   <a class="saltar button-sm" href="#contenido">Saltar al contenido</a>
 
-  <header class="nav-caja">
-    <nav class="nav" aria-label="Secciones">
-      <ul class="nav-links">
-        <li><a class="title-4" href="#inicio">Inicio</a></li>
-        <li><a class="title-4" href="#impacto">Problema</a></li>
-        <li><a class="title-4" href="#explorar">Explorar</a></li>
-        <li><a class="title-4" href="#modelos">Cómo funciona</a></li>
-        <li><a class="title-4" href="#evidencia">Evidencia</a></li>
-        <li><a class="title-4" href="#metodologia">Metodología</a></li>
-        <li><a class="title-4" href="#preguntas">Preguntas</a></li>
-      </ul>
-      <button class="nav-tema" type="button" aria-label="Cambiar a modo oscuro"></button>
-      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="panel-menu" aria-label="Abrir menú"><span></span><span></span></button>
-    </nav>
-  </header>
-  <div class="panel-menu" id="panel-menu" hidden>
-    <ul>
-      <li style="--i:0"><a class="heading-4" href="#inicio">Inicio</a></li>
-      <li style="--i:1"><a class="heading-4" href="#impacto">Problema</a></li>
-      <li style="--i:2"><a class="heading-4" href="#explorar">Explorar</a></li>
-      <li style="--i:3"><a class="heading-4" href="#modelos">Cómo funciona</a></li>
-      <li style="--i:4"><a class="heading-4" href="#evidencia">Evidencia</a></li>
-      <li style="--i:5"><a class="heading-4" href="#metodologia">Metodología</a></li>
-      <li style="--i:6"><a class="heading-4" href="#preguntas">Preguntas</a></li>
-    </ul>
-  </div>
+  <div class="app">
+    <!-- Barra superior: ☰ en la columna del menú, marca y modo claro/oscuro -->
+    <header class="barra">
+      <button class="boton-icono barra-menu" type="button" data-menu-abrir aria-expanded="false" aria-controls="menu" aria-label="Abrir menú"><i data-icon="list"></i></button>
+      <a class="marca" href="#resumen">
+        <svg class="marca-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" /><path d="M14 6h4v4h-2v6h3v4h-3v6h-2z" /></svg>
+        <span class="marca-texto"><span class="title-3">Inmigración por región</span><span class="caption-5 tenue">Trabajo de Título</span></span>
+      </a>
+      <!-- Modo claro/oscuro: interruptor; se hace clic, se arrastra o se usa con Espacio y las flechas (modo.js) -->
+      <label class="modo" title="Modo oscuro">
+        <input type="checkbox" switch role="switch" aria-label="Modo oscuro" />
+        <span class="modo-pista" aria-hidden="true">
+          <span class="modo-perilla">
+            <svg class="modo-icono" viewBox="0 0 24 24">
+              <defs>
+                <radialGradient id="modo-luz-sol" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#fde68a" /><stop offset=".55" stop-color="#f59e0b" /><stop offset="1" stop-color="#d97706" /></radialGradient>
+                <radialGradient id="modo-luz-corona"><stop offset=".58" stop-color="#fffbeb" stop-opacity="0" /><stop offset=".63" stop-color="#fffbeb" /><stop offset=".74" stop-color="#fcd34d" /><stop offset=".88" stop-color="#f59e0b" stop-opacity=".5" /><stop offset="1" stop-color="#f59e0b" stop-opacity="0" /></radialGradient>
+                <mask id="modo-mascara"><rect x="-4" y="-4" width="32" height="32" fill="#fff" /><circle class="modo-sombra" cx="12" cy="12" r="7.4" fill="#000" /></mask>
+              </defs>
+              <circle class="modo-corona" cx="12" cy="12" r="11.5" fill="url(#modo-luz-corona)" />
+              <g mask="url(#modo-mascara)">
+                <circle class="modo-sol" cx="12" cy="12" r="7" fill="url(#modo-luz-sol)" />
+                <circle class="modo-luna" cx="12" cy="12" r="7" />
+              </g>
+              <circle class="modo-silueta" cx="12" cy="12" r="7" />
+              <circle class="modo-diamante" cx="12" cy="7.05" r="1.3" />
+            </svg>
+          </span>
+        </span>
+        <svg class="modo-filtros" aria-hidden="true" focusable="false">
+          <filter id="lente-liquida" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+            <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27x%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23000%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23f00%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27y%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23000%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%230f0%27%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%27d%27%3E%3CfeGaussianBlur%20stdDeviation%3D%2710%27%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27url(%23x)%27%2F%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27url(%23y)%27%20style%3D%27mix-blend-mode%3Ascreen%27%2F%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%2750%27%20r%3D%2728%27%20fill%3D%27%23808080%27%20filter%3D%27url(%23d)%27%2F%3E%3C%2Fsvg%3E" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="mapa" />
+            <feDisplacementMap in="SourceGraphic" in2="mapa" scale="16" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </svg>
+      </label>
+    </header>
 
-  <main id="contenido">
-    <!-- Hero: cifras de cada región sobre el globo -->
-    <div class="hero-globo" id="inicio">
-    <section class="tg" data-tg aria-labelledby="tg-titulo">
-      <div class="tg-globo" data-escena>
-        <canvas data-globo aria-hidden="true"></canvas>
-        <div class="tg-pines" data-pines></div>
-      </div>
-
-      <div class="tg-texto">
-        <p class="tg-sobre">Trabajo de Título</p>
-        <h1 id="tg-titulo">Modelos de predicción de conteo y distribución de personas inmigrantes</h1>
-        <ul class="tg-datos" aria-label="Resumen">
-          <li><b>2</b> modelos</li>
-          <li><b>16</b> regiones</li>
-          <li><b data-rango></b></li>
-          <li><a class="tg-boton" href="./#explorar">Explorar los modelos <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" /></svg></a></li>
-        </ul>
-
-        <div class="tg-tarjeta" data-tarjeta role="group" aria-roledescription="carrusel" aria-label="Cifras de cada región">
-          <div class="tg-controles">
-            <button class="tg-recorrido" type="button" data-recorrido></button>
-            <button class="tg-flecha" type="button" data-prev aria-label="Región anterior"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg></button>
-            <button class="tg-flecha" type="button" data-sig aria-label="Región siguiente"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" /></svg></button>
+    <!-- Menú de vistas: barra lateral en pantallas anchas (se contrae a solo íconos); panel que se desliza en las angostas -->
+    <nav class="menu" id="menu" aria-label="Vistas">
+      <div class="menu-scroller">
+        <div class="menu-hoja">
+          <button class="boton-icono menu-cerrar" type="button" data-menu-cerrar aria-label="Cerrar menú" autofocus><i data-icon="x"></i></button>
+          <ul class="menu-lista">
+            <li><a class="title-3" href="#resumen"><i data-icon="squares-four"></i><span class="menu-texto">Resumen</span></a></li>
+            <li><a class="title-3" href="#explorar"><i data-icon="map-trifold"></i><span class="menu-texto">Explorar</span></a></li>
+            <li><a class="title-3" href="#evidencia"><i data-icon="chart-bar-horizontal"></i><span class="menu-texto">Evidencia</span></a></li>
+            <li><a class="title-3" href="#metodologia"><i data-icon="book-open-text"></i><span class="menu-texto">Metodología</span></a></li>
+            <li><a class="title-3" href="#preguntas"><i data-icon="question"></i><span class="menu-texto">Preguntas y datos</span></a></li>
+          </ul>
+          <div class="menu-pie">
+            <p class="caption-2 tenue">Trabajo de Título · Predicción de la población inmigrante por región en Chile. Sitio académico sin cookies ni recolección de datos personales.</p>
+            <a class="caption-1" href="https://github.com/bnjmnnnn/Trabajo_de_Titulo">Repositorio del atlas</a>
           </div>
-          <div class="tg-diapo" data-diapo role="group" aria-roledescription="diapositiva"></div>
-          <p class="tg-nota">El registro corresponde a la estimación oficial. La proyección muestra un escenario con las condiciones promedio de 2021 a 2023.</p>
         </div>
       </div>
+    </nav>
 
-      <svg class="tg-linea" data-linea aria-hidden="true"><line data-l1 x1="0" y1="0" x2="0" y2="0" /><circle data-l2 r="4" cx="0" cy="0" /></svg>
-    </section>
-    </div>
+    <main id="contenido" class="contenido">
+      <!-- Resumen -->
+      <section class="vista" id="resumen" data-vista aria-labelledby="t-resumen">
+        <!-- Globo grande con las cifras de cada región; a su lado, el título y la tarjeta de la región elegida -->
+        <section class="tg" data-tg aria-labelledby="t-resumen">
+          <div class="tg-globo" data-escena>
+            <canvas data-globo aria-hidden="true"></canvas>
+            <div class="tg-pines" data-pines></div>
+            <div class="zoom" role="group" aria-label="Tamaño del globo" data-zoom>
+              <button class="chip button-xsm" type="button" data-zoom-paso="1"><i data-icon="plus"></i>Acercar</button>
+              <button class="chip button-xsm" type="button" data-zoom-paso="-1"><i data-icon="minus"></i>Alejar</button>
+            </div>
+          </div>
+          <div class="tg-texto">
+            <h1 id="t-resumen" tabindex="-1">Modelos de predicción de conteo y distribución de personas inmigrantes</h1>
+            <ul class="tg-datos" aria-label="En cifras">
+              <li><b>2</b> modelos</li>
+              <li><b>16</b> regiones</li>
+              <li><b data-rango></b></li>
+            </ul>
+            <div class="tg-tarjeta tarjeta" data-tarjeta role="group" aria-roledescription="carrusel" aria-label="Cifras de cada región">
+              <div class="tg-controles">
+                <button class="tg-recorrido" type="button" data-recorrido></button>
+                <button class="tg-flecha" type="button" data-prev aria-label="Región anterior"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg></button>
+                <button class="tg-flecha" type="button" data-sig aria-label="Región siguiente"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" /></svg></button>
+              </div>
+              <div class="tg-diapo" data-diapo role="group" aria-roledescription="diapositiva"></div>
+              <p class="tg-nota">El registro corresponde a la estimación oficial. La proyección muestra un escenario con las condiciones promedio de 2021 a 2023.</p>
+            </div>
+          </div>
+          <svg class="tg-linea" data-linea aria-hidden="true"><line data-l1 x1="0" y1="0" x2="0" y2="0" /><circle data-l2 r="4" cx="0" cy="0" /></svg>
+        </section>
 
-    <!-- Problema y beneficios -->
-    <section class="impacto envoltura revelar" id="impacto" aria-labelledby="t-impacto">
-      <div class="bento">
-        <article class="bento-problema">
-          <p class="bento-etiqueta" aria-hidden="true"><i data-icon="warning"></i></p>
-          <h2 class="heading-2" id="t-problema">Problema</h2>
+        <!-- Contexto: por qué hace falta una cifra por región -->
+        <article class="contexto" aria-labelledby="t-contexto">
+          <h2 class="heading-5" id="t-contexto">El problema</h2>
           <p class="body-3">La llegada de personas inmigrantes cambia de un año a otro y no se reparte por igual entre las regiones. Sin cifras anticipadas, los servicios públicos reaccionan tarde: faltan cupos escolares, horas médicas y viviendas cuando la población ya llegó.</p>
           <p class="body-3" data-problema-cifras></p>
           <figure class="problema-franja" data-problema-franja></figure>
           <p class="body-3">Por eso este trabajo estima, región por región, cuántas personas habrá y cómo cambia su parte del total, y prueba cada modelo contra el último año registrado antes de proyectar.</p>
         </article>
-        <div class="bento-cabeza">
-          <h2 class="heading-2" id="t-impacto">Para qué sirve en política pública</h2>
-          <p class="body-3 tenue">Los modelos no reemplazan el juicio de quien decide. Le dan una base común para discutir con cifras.</p>
-        </div>
-        <ul class="beneficios">
-          <li class="tarjeta"><p class="beneficio-dato" data-beneficio="planificar"></p><p class="body-3"><b class="body-1">Planificar con años de anticipación.</b> La proyección por región llega hasta 2028, a tiempo para presupuestos y licitaciones.</p></li>
-          <li class="tarjeta"><p class="beneficio-dato" data-beneficio="comparar"></p><p class="body-3"><b class="body-1">Comparar regiones con la misma regla.</b> Las 16 regiones se miden con el mismo modelo y una escala fija para todos los años.</p></li>
-          <li class="tarjeta"><p class="beneficio-dato" data-beneficio="reparto"></p><p class="body-3"><b class="body-1">Ver hacia dónde se mueve el reparto.</b> El modelo de distribución muestra qué regiones ganan o pierden parte del total, no solo cuántas personas hay.</p></li>
-          <li class="tarjeta"><p class="beneficio-dato" data-beneficio="confiar"></p><p class="body-3"><b class="body-1">Saber cuánto confiar en cada cifra.</b> Cada valor declara si es registro, prueba contra datos reales o proyección.</p></li>
-        </ul>
-      </div>
-    </section>
 
-    <!-- Explorador -->
-    <section class="explorar envoltura revelar" id="explorar" aria-labelledby="t-explorar">
-      <div class="seccion-cabeza">
-        <h2 class="heading-2" id="t-explorar">Explora cada año y cada modelo</h2>
-        <p class="body-3 tenue">Elige el modelo y recorre los años. El mapa, las cifras y el ranking cambian juntos.</p>
-      </div>
+        <section aria-labelledby="t-cifras">
+          <h2 class="heading-6 bloque-titulo" id="t-cifras">Cifras clave</h2>
+          <ul class="cifras" data-cifras></ul>
+        </section>
+      </section>
 
-      <div class="controles tarjeta">
-        <div class="control">
-          <p class="caption-3 tenue" id="lbl-modelo">Modelo</p>
-          <div class="segmentado" role="radiogroup" aria-labelledby="lbl-modelo" data-modelos>
-            <span class="segmentado-pastilla" aria-hidden="true"></span>
-          </div>
-        </div>
-        <div class="control control-anios">
-          <p class="caption-3 tenue" id="lbl-anio">Año</p>
-          <div class="anios-fila">
-            <button class="boton-icono" type="button" data-paso="-1" aria-label="Año anterior"><i data-icon="caret-left"></i></button>
-            <div class="anios" role="radiogroup" aria-labelledby="lbl-anio" data-anios>
-              <span class="anios-pastilla" aria-hidden="true"></span>
-            </div>
-            <div class="anios-marcas caption-5" aria-hidden="true" data-marcas></div>
-            <button class="boton-icono" type="button" data-paso="1" aria-label="Año siguiente"><i data-icon="caret-right"></i></button>
-            <button class="boton boton-secundario button-sm" type="button" data-play aria-pressed="false"><i data-icon="play"></i><span>Recorrer años</span></button>
-          </div>
-        </div>
-      </div>
+      <!-- Explorar -->
+      <section class="vista" id="explorar" data-vista aria-labelledby="t-explorar" hidden>
+        <header class="vista-cabeza">
+          <h1 class="heading-4" id="t-explorar" tabindex="-1">Explorar</h1>
+          <p class="body-3 tenue">Elige el modelo, la región y el año. El mapa, las cifras y el ranking cambian juntos.</p>
+        </header>
 
-      <p class="pregunta body-2" data-pregunta></p>
-
-      <div class="explorar-grilla">
-        <div class="mapa-tarjeta tarjeta">
-          <div class="mapa-barra">
-            <div class="vistas" role="group" aria-label="Encuadre del mapa">
-              <button class="chip button-xsm" type="button" data-vista="general" aria-pressed="true">Todo Chile</button>
-              <button class="chip button-xsm" type="button" data-vista="norte" aria-pressed="false">Norte</button>
-              <button class="chip button-xsm" type="button" data-vista="centro" aria-pressed="false">Centro</button>
-              <button class="chip button-xsm" type="button" data-vista="sur" aria-pressed="false">Sur</button>
+        <div class="herramientas tarjeta">
+          <div class="control control-modelo">
+            <p class="caption-3 tenue" id="lbl-modelo">Modelo</p>
+            <div class="segmentado" role="radiogroup" aria-labelledby="lbl-modelo" data-modelos>
+              <span class="segmentado-pastilla" aria-hidden="true"></span>
             </div>
           </div>
-          <div class="escena">
-            <canvas aria-label="Mapa 3D de Chile por región. Arrastra para girar y haz clic en una región para ver su detalle."></canvas>
-            <div class="capa" aria-hidden="true"></div>
-            <p class="rotulo caption-3" hidden aria-hidden="true"></p>
+          <div class="control control-region">
+            <label class="caption-3 tenue" for="f-region">Región</label>
+            <select class="selector body-5" id="f-region" data-region><option value="">Todas las regiones</option></select>
           </div>
-          <div class="leyenda" data-leyenda></div>
-          <p class="caption-5 tenue mapa-ayuda">Arrastra para girar · rueda o pellizco para acercar · clic en una región</p>
-        </div>
-
-        <div class="panel">
-          <div class="kpis" data-kpis>
-            <div class="kpi tarjeta"><span class="esqueleto" style="height:56px"></span></div>
-            <div class="kpi tarjeta"><span class="esqueleto" style="height:56px"></span></div>
-            <div class="kpi tarjeta"><span class="esqueleto" style="height:56px"></span></div>
-          </div>
-          <aside class="detalle tarjeta" data-detalle hidden aria-live="polite" aria-label="Detalle de la región"></aside>
-          <p class="detalle-pista caption-2 tenue" data-detalle-pista>Elige una región en el mapa o en el ranking para ver su detalle y cómo cambia año a año.</p>
-          <div class="ranking tarjeta">
-            <div class="ranking-cabeza">
-              <p class="title-3">Ranking de regiones</p>
-              <p class="caption-2 tenue" data-ranking-nota></p>
+          <div class="control control-anios">
+            <p class="caption-3 tenue" id="lbl-anio">Año</p>
+            <div class="anios-fila">
+              <button class="boton-icono" type="button" data-paso="-1" aria-label="Año anterior"><i data-icon="caret-left"></i></button>
+              <div class="anios" role="radiogroup" aria-labelledby="lbl-anio" data-anios>
+                <span class="anios-pastilla" aria-hidden="true"></span>
+              </div>
+              <div class="anios-marcas caption-5" aria-hidden="true" data-marcas></div>
+              <button class="boton-icono" type="button" data-paso="1" aria-label="Año siguiente"><i data-icon="caret-right"></i></button>
+              <button class="boton boton-secundario button-sm" type="button" data-play aria-pressed="false"><i data-icon="play"></i><span>Recorrer años</span></button>
             </div>
-            <ol class="ranking-lista" data-ranking aria-label="Regiones ordenadas por valor"></ol>
           </div>
         </div>
-      </div>
-      <p class="error body-5" data-error hidden role="alert"></p>
-    </section>
 
-    <!-- Cómo funciona -->
-    <section class="pasos-seccion envoltura revelar" id="modelos" aria-labelledby="t-modelos">
-      <div class="seccion-cabeza">
-        <h2 class="heading-2" id="t-modelos">Cómo funciona</h2>
-        <p class="body-3 tenue">Dos modelos regionales, ambos comparados con la persistencia.</p>
-      </div>
-      <ol class="pasos">
-        <li class="tarjeta">
-          <span class="paso-num title-5">Paso 1</span>
-          <i data-icon="database"></i>
-          <h3 class="heading-6">Panel regional de datos</h3>
-          <p class="body-6 tenue">El panel combina estimaciones de población, solicitudes de residencia y otras variables por región y año. Los modelos usan datos de uno o dos años antes.</p>
-        </li>
-        <li class="tarjeta">
-          <span class="paso-num title-5">Paso 2</span>
-          <i data-icon="tree-structure"></i>
-          <h3 class="heading-6">Dos modelos, dos preguntas</h3>
-          <p class="body-6 tenue"><b class="body-4">Conteo.</b> Un Random Forest predice el crecimiento de cada región y lo convierte en personas. <b class="body-4">Distribución.</b> Un Gradient Boosting con cinco variables estima cuánto cambia la parte de cada región en el total de las 16 regiones.</p>
-        </li>
-        <li class="tarjeta">
-          <span class="paso-num title-5">Paso 3</span>
-          <i data-icon="trend-up"></i>
-          <h3 class="heading-6">Prueba y proyección</h3>
-          <p class="body-6 tenue">Cada corte entrena con años anteriores al año de prueba. Después, ambos modelos generan escenarios de 2024 a 2028 con las condiciones promedio de 2021 a 2023.</p>
-        </li>
-      </ol>
-    </section>
+        <p class="pregunta body-2" data-pregunta></p>
 
-    <!-- Evidencia -->
-    <section class="evidencia envoltura revelar" id="evidencia" aria-labelledby="t-evidencia">
-      <div class="seccion-cabeza">
-        <h2 class="heading-2" id="t-evidencia">Resultados frente a la persistencia</h2>
-        <p class="body-3 tenue">El skill mide cuánto se reduce el error cuadrático frente a repetir el año anterior. Cero indica empate y uno indica una predicción perfecta.</p>
-      </div>
-      <div class="evidencia-grilla" data-evidencia>
-        <div class="tarjeta"><span class="esqueleto" style="height:200px"></span></div>
-        <div class="tarjeta"><span class="esqueleto" style="height:200px"></span></div>
-      </div>
-      <p class="aviso tarjeta body-6"><i data-icon="info" aria-hidden="true"></i><span>Las pruebas miden el desempeño frente a estimaciones oficiales. El escenario 2024 a 2028 depende de las condiciones de partida y acumula el error de cada paso. <a href="#proyeccion">Ver supuestos y escenarios</a></span></p>
-    </section>
+        <div class="explorar-grilla">
+          <div class="mapa-tarjeta tarjeta">
+            <div class="mapa-barra">
+              <div class="segmentado segmentado-chico" role="radiogroup" aria-label="Tipo de mapa" data-tipo-mapa>
+                <span class="segmentado-pastilla" aria-hidden="true"></span>
+                <button type="button" role="radio" data-tipo="3d" aria-checked="true"><span class="button-sm">Mapa 3D</span></button>
+                <button type="button" role="radio" data-tipo="2d" aria-checked="false" tabindex="-1"><span class="button-sm">Mapa 2D</span></button>
+              </div>
+              <div class="vistas" role="group" aria-label="Encuadre del mapa">
+                <button class="chip button-xsm" type="button" data-vista-mapa="general" aria-pressed="true">Todo Chile</button>
+                <button class="chip button-xsm" type="button" data-vista-mapa="norte" aria-pressed="false">Norte</button>
+                <button class="chip button-xsm" type="button" data-vista-mapa="centro" aria-pressed="false">Centro</button>
+                <button class="chip button-xsm" type="button" data-vista-mapa="sur" aria-pressed="false">Sur</button>
+              </div>
+            </div>
+            <div class="escena">
+              <canvas data-mapa3d aria-label="Mapa 3D de Chile por región. Arrastra para girar y haz clic en una región para ver su detalle."></canvas>
+              <svg class="mapa2d" data-mapa2d hidden role="img" aria-label="Mapa de Chile por región. Haz clic en una región para ver su detalle; el ranking muestra las mismas cifras." preserveAspectRatio="xMidYMid meet"></svg>
+              <div class="capa" aria-hidden="true"></div>
+              <div class="zoom" role="group" aria-label="Tamaño del mapa" data-zoom>
+                <button class="chip button-xsm" type="button" data-zoom-paso="1"><i data-icon="plus"></i>Acercar</button>
+                <button class="chip button-xsm" type="button" data-zoom-paso="-1"><i data-icon="minus"></i>Alejar</button>
+              </div>
+              <p class="rotulo caption-3" hidden aria-hidden="true"></p>
+            </div>
+            <div class="leyenda" data-leyenda></div>
+            <p class="caption-5 tenue mapa-ayuda" data-mapa-ayuda></p>
+          </div>
 
-    <section class="envoltura" id="metodologia" aria-labelledby="t-metodologia">
-      <div class="seccion-cabeza">
-        <h2 class="heading-2" id="t-metodologia">Metodología y decisiones</h2>
-        <p class="body-3 tenue">Fuentes, criterios de selección y resultados que respaldan las decisiones del proyecto.</p>
-      </div>
+          <div class="panel">
+            <div class="kpis" data-kpis>
+              <div class="kpi tarjeta"><span class="esqueleto" style="height:56px"></span></div>
+              <div class="kpi tarjeta"><span class="esqueleto" style="height:56px"></span></div>
+              <div class="kpi tarjeta"><span class="esqueleto" style="height:56px"></span></div>
+            </div>
+            <aside class="detalle tarjeta" data-detalle hidden aria-live="polite" aria-label="Detalle de la región"></aside>
+            <p class="detalle-pista caption-2 tenue" data-detalle-pista>Elige una región en el mapa, en el ranking o en el filtro para ver su detalle y cómo cambia año a año.</p>
+            <div class="ranking tarjeta">
+              <div class="ranking-cabeza">
+                <h2 class="title-3">Ranking de regiones</h2>
+                <p class="caption-2 tenue" data-ranking-nota></p>
+              </div>
+              <ol class="ranking-lista" data-ranking aria-label="Regiones ordenadas por valor"></ol>
+            </div>
+          </div>
+        </div>
+        <p class="error body-5" data-error hidden role="alert"></p>
+      </section>
+
+      <!-- Evidencia -->
+      <section class="vista" id="evidencia" data-vista aria-labelledby="t-evidencia" hidden>
+        <header class="vista-cabeza">
+          <h1 class="heading-4" id="t-evidencia" tabindex="-1">Resultados frente a la persistencia</h1>
+          <p class="body-3 tenue">El skill mide cuánto se reduce el error cuadrático frente a repetir el año anterior. Cero indica empate y uno indica una predicción perfecta.</p>
+        </header>
+        <div class="evidencia-grilla" data-evidencia>
+          <div class="tarjeta"><span class="esqueleto" style="height:200px"></span></div>
+          <div class="tarjeta"><span class="esqueleto" style="height:200px"></span></div>
+        </div>
+        <p class="aviso tarjeta body-6"><i data-icon="info" aria-hidden="true"></i><span>Las pruebas miden el desempeño frente a estimaciones oficiales. El escenario 2024 a 2028 depende de las condiciones de partida y acumula el error de cada paso. <a href="#proyeccion">Ver supuestos y escenarios</a></span></p>
+      </section>
+
+      <!-- Metodología -->
+      <section class="vista" id="metodologia" data-vista aria-labelledby="t-metodologia" hidden>
+        <header class="vista-cabeza">
+          <h1 class="heading-4" id="t-metodologia" tabindex="-1">Metodología y decisiones</h1>
+          <p class="body-3 tenue">Fuentes, criterios de selección y resultados que respaldan las decisiones del proyecto.</p>
+        </header>
+        <section aria-labelledby="t-pasos">
+          <h2 class="heading-6 bloque-titulo" id="t-pasos">Cómo funciona</h2>
+          <ol class="pasos">
+            <li class="tarjeta">
+              <span class="paso-num title-5">Paso 1</span>
+              <i data-icon="database"></i>
+              <h3 class="heading-6">Panel regional de datos</h3>
+              <p class="body-6 tenue">El panel combina estimaciones de población, solicitudes de residencia y otras variables por región y año. Los modelos usan datos de uno o dos años antes.</p>
+            </li>
+            <li class="tarjeta">
+              <span class="paso-num title-5">Paso 2</span>
+              <i data-icon="tree-structure"></i>
+              <h3 class="heading-6">Dos modelos, dos preguntas</h3>
+              <p class="body-6 tenue"><b class="body-4">Conteo.</b> Un Random Forest predice el crecimiento de cada región y lo convierte en personas. <b class="body-4">Distribución.</b> Un Gradient Boosting con cinco variables estima cuánto cambia la parte de cada región en el total de las 16 regiones.</p>
+            </li>
+            <li class="tarjeta">
+              <span class="paso-num title-5">Paso 3</span>
+              <i data-icon="trend-up"></i>
+              <h3 class="heading-6">Prueba y proyección</h3>
+              <p class="body-6 tenue">Cada corte entrena con años anteriores al año de prueba. Después, ambos modelos generan escenarios de 2024 a 2028 con las condiciones promedio de 2021 a 2023.</p>
+            </li>
+          </ol>
+        </section>
+        <section aria-labelledby="t-decisiones">
+          <h2 class="heading-6 bloque-titulo" id="t-decisiones">Datos, modelos y supuestos</h2>
       <div class="lista-desplegable metodologia-lista">
         <details open id="datos">
           <summary class="title-2">Datos, cobertura y rezagos<i data-icon="caret-right" aria-hidden="true"></i></summary>
@@ -286,12 +319,14 @@
       <div class="metodologia-fuentes body-3">
         <a href="https://github.com/bnjmnnnn/Trabajo_de_Titulo">Repositorio del atlas <i data-icon="arrow-right" aria-hidden="true"></i></a>
       </div>
-    </section>
+        </section>
+      </section>
 
-    <section class="envoltura" id="preguntas" aria-labelledby="t-faq">
-      <div class="seccion-cabeza">
-        <h2 class="heading-2" id="t-faq">Preguntas frecuentes</h2>
-      </div>
+      <!-- Preguntas y datos -->
+      <section class="vista" id="preguntas" data-vista aria-labelledby="t-faq" hidden>
+        <header class="vista-cabeza">
+          <h1 class="heading-4" id="t-faq" tabindex="-1">Preguntas y datos</h1>
+        </header>
       <div class="lista-desplegable faq-lista">
         <details>
           <summary class="title-2">¿Qué diferencia hay entre conteo y distribución?<i data-icon="caret-right" aria-hidden="true"></i></summary>
@@ -326,27 +361,15 @@
           <p class="body-3 tenue">El atlas incluye las 16 regiones. La geometría del mapa omite Rapa Nui, Juan Fernández y el Territorio Antártico. El panel utiliza las cifras regionales y excluye los registros sin región asignada.</p>
         </details>
       </div>
-    </section>
-
-    <!-- CTA final -->
-    <section class="cierre envoltura revelar" aria-labelledby="t-cierre">
-      <div class="cierre-caja tarjeta">
-        <h2 class="heading-3" id="t-cierre">Revisa las cifras de tu región</h2>
-        <p class="body-3 tenue">Datos abiertos y sin registro. Puedes descargar los mismos archivos que alimentan esta página.</p>
-        <div class="cierre-acciones">
-          <a class="boton boton-primario button-md" href="#explorar">Explorar las predicciones <i data-icon="arrow-right"></i></a>
-        </div>
-        <ul class="descargas" data-descargas></ul>
-      </div>
-    </section>
-  </main>
-
-  <footer class="pie envoltura">
-    <p class="caption-2 tenue">Trabajo de Título · Predicción de la población inmigrante por región en Chile. Sitio académico sin cookies ni recolección de datos personales.</p>
-    <ul class="pie-links">
-      <li><a class="caption-1" href="https://github.com/bnjmnnnn/Trabajo_de_Titulo">Repositorio del atlas</a></li>
-    </ul>
-  </footer>
+        <section class="descargar tarjeta" aria-labelledby="t-descargas">
+          <h2 class="heading-6" id="t-descargas">Descargar los datos</h2>
+          <p class="body-3 tenue">Datos abiertos y sin registro. Son los mismos archivos que alimentan esta plataforma.</p>
+          <ul class="descargas" data-descargas></ul>
+        </section>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="/src/resultados/app.js"></script>
   <script type="module" src="/src/resultados/main.js"></script>
   <script type="module" src="/src/hero/globo.js"></script>
 </body>
