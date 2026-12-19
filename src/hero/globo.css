@@ -1,6 +1,7 @@
 /* Globo del resumen: las regiones de Chile y la tarjeta de cifras de cada una. Usa los colores y textos de estilos.css. */
 /* Abre la vista como lo hacía la portada: el globo grande a la izquierda; el título y la tarjeta, a la derecha */
 .tg { position: relative; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center;
+  min-height: calc(100dvh - var(--alto-barra) - 2 * var(--s-200));
   gap: clamp(16px, 3cqi, 64px); container-type: inline-size; }
 
 /* Globo */

@@ -101,8 +101,6 @@ i[data-icon] svg { width: 1.25em; height: 1.25em; }
 @keyframes barra-sombra { to { box-shadow: 0 8px 24px color-mix(in oklab, rgba(28, 25, 23, .06), rgba(0, 0, 0, .45) var(--o)); } }
 .marca { display: flex; align-items: center; gap: var(--s-100); margin-right: auto; text-decoration: none; }
 .marca-logo { width: 32px; height: 32px; flex: none; }
-.marca-logo rect { fill: var(--acento); }
-.marca-logo path { fill: var(--superficie); }
 .marca-texto { display: grid; }
 
 /* Menú de vistas: barra lateral fija; sobre 1024 px ☰ de la barra la contrae a solo íconos */
