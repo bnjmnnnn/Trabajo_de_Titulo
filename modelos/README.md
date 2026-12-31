@@ -35,7 +35,7 @@ ampliados se presentan como análisis de sensibilidad.
 | `reporte_ronda3.md` | Ablación y variables nuevas: qué se probó, con qué criterio y qué resultó |
 | `predecir_gb.py` | Entrena el modelo de cinco variables por corte, comprueba el skill de la ronda 3 y exporta la tabla por región |
 | `proyectar_gb_2024_2028.py` | Reentrena con 2021-2023 y proyecta 2024-2028 de forma recursiva, con las condiciones promedio 2021-2023 (mismo supuesto que el conteo) |
-| `proyeccion_gb_2024_2028.csv` | Redistribución y participación proyectadas por región. Es un escenario: el modelo solo se validó a un año |
+| `proyeccion_gb_2024_2028.csv` | Redistribución y participación proyectadas por región. Es un escenario: el modelo solo se validó a un año. Las participaciones no suman exactamente 100 % (100,04 % en 2028); la plataforma las normaliza y las muestra separadas de las cantidades del conteo |
 | `predicciones_gb.csv` | Predicciones por región, test 2022 y 2023 (las que muestra el mapa) |
 
 Ojo: `train_modelo4.py` escribe su tabla por región (`predicciones_redistribucion_2023.csv`) con el

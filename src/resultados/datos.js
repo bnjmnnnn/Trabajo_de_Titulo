@@ -77,8 +77,17 @@ async function leerModelos() {
   const gbAnios = {};
   for (const f of gp) (gbAnios[f.ANIO] ??= new Map()).set(ine(f), { v: 100 * Number(f.predicho), obs: 100 * Number(f.redistribucion) });
   // Proyección 2024-2028 (proyectar_gb_2024_2028.py): mismas condiciones promedio 2021-2023 que el conteo.
-  const gbProy = {};
-  for (const f of gy) (gbProy[f.ANIO] ??= new Map()).set(ine(f), { v: 100 * Number(f.redistribucion_proyectada) });
+  // Las cuotas proyectadas se suman región por región y no dan exactamente 100 %: se normalizan, y el cambio de
+  // cada año se mide entre cuotas normalizadas. `cuota` va en % del total de las 16 regiones.
+  const gbProy = {}, cuotas = {};
+  for (const f of gy) (cuotas[f.ANIO] ??= new Map()).set(ine(f), Number(f.rate_proyectado));
+  let previa = new Map(gp.filter((f) => f.ANIO === '2023').map((f) => [ine(f), 100 * Number(f.rate)]));
+  for (const a of Object.keys(cuotas).sort()) {
+    const suma = [...cuotas[a].values()].reduce((s, x) => s + x, 0);
+    const actual = new Map([...cuotas[a]].map(([c, x]) => [c, 100 * x / suma]));
+    gbProy[a] = new Map([...actual].map(([c, x]) => [c, { v: x - previa.get(c), cuota: x }]));
+    previa = actual;
+  }
   const seleccionadas = gm.filter((f) => f.pregunta === 'redistribucion' && f.conjunto === 'seleccionadas');
   const modeloGb = g5;
   const skillGb = Object.fromEntries(modeloGb.map((f) => [f.anio_test, Number(f.skill)]));
