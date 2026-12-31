@@ -285,17 +285,17 @@ function kpis() {
   let items;
   if (m.escala === 'divergente') {
     const o = [...xs].sort((p, q) => q.v - p.v), sk = m.skill[a.anio];
-    // En la proyección no hay skill (no hay dato con qué comparar): se muestra cuánto acumula la RM desde 2023.
+    // En la proyección no hay skill (no hay dato con qué comparar): se muestra la cuota de la RM y cuánto cambia desde 2023.
     const rmAcum = m.anios.filter((y) => y.origen === 'proyeccion' && y.anio <= a.anio).reduce((s, y) => s + (y.valores.get(13)?.v ?? 0), 0);
     items = [
       { l: 'Región que más gana', v: o[0].v, f: (x) => fmt(m, x), sub: NOMBRE[o[0].c] },
       { l: 'Región que más pierde', v: o.at(-1).v, f: (x) => fmt(m, x), sub: NOMBRE[o.at(-1).c] },
       a.origen === 'proyeccion'
-        ? { l: 'Cambio acumulado de la RM desde 2023', v: rmAcum, f: (x) => fmt(m, x), sub: 'escenario con condiciones promedio 2021-2023' }
+        ? { l: 'Cuota de la Región Metropolitana', v: a.valores.get(13).cuota, f: (x) => `${fmtNum(x, 2)} %`, sub: `${fmt(m, rmAcum)} desde 2023, con condiciones promedio` }
         : { l: `Skill en la prueba ${a.anio}`, v: sk ?? 0, f: (x) => fmtNum(x, 3, true), sub: 'frente a repetir el año anterior' }
     ];
   } else {
-    const tot = xs.reduce((s, x) => s + x.v, 0), rm = xs.find((x) => x.c === 13).v / tot;
+    const tot = xs.reduce((s, x) => s + x.v, 0), rm = xs.find((x) => x.c === 13).v;
     const base = m.anios.find((x) => x.anio === 2023), obs23 = sumar(base.valores, 'obs');
     const tercero = a.origen === 'prueba'
       ? { l: 'Error del total frente al dato', v: (tot - obs23) / obs23 * 100, f: (x) => `${fmtNum(x, 1, true)} %`, sub: `dato registrado ${fmtNum(obs23)} personas`, neutro: true }
@@ -304,7 +304,10 @@ function kpis() {
         : { l: 'Skill del modelo en 2023', v: m.skill[2023], f: (x) => fmtNum(x, 3, true), sub: 'frente a repetir el año anterior' };
     items = [
       { l: `Total nacional ${a.anio}`, v: tot, f: (x) => fmtNum(x), sub: 'personas inmigrantes' },
-      { l: 'Parte de la Región Metropolitana', v: rm * 100, f: (x) => `${fmtNum(x, 1)} %`, sub: 'del total de las 16 regiones' },
+      // Las cuotas proyectadas salen solo del modelo de distribución: aquí la proyección se da en personas.
+      a.origen === 'proyeccion'
+        ? { l: 'Región Metropolitana', v: rm, f: (x) => fmtNum(x), sub: 'personas inmigrantes' }
+        : { l: 'Parte de la Región Metropolitana', v: rm / tot * 100, f: (x) => `${fmtNum(x, 1)} %`, sub: 'del total de las 16 regiones' },
       tercero
     ];
   }
@@ -318,6 +321,18 @@ function kpis() {
     if (k.dataset.m !== m.id + j) { k.dataset.m = m.id + j; delete k.children[1].dataset.v; }
     contar(k.children[1], it.v, it.f);
   });
+}
+
+// ---------- Aviso: los dos modelos se leen por separado ----------
+function avisoModelos() {
+  const { anio, origen: o } = anioAct();
+  let texto = 'Conteo estima personas y Distribución estima cuotas. Son dos modelos separados y, desde 2024, no forman un pronóstico único.';
+  if (o === 'proyeccion') {
+    const deAnio = (m) => m.anios.find((a) => a.anio === anio).valores;
+    const n = deAnio(CONTEO), implicita = n.get(13).v / sumar(n) * 100;
+    texto = `Conteo y Distribución son dos modelos separados y no forman un pronóstico único. En ${anio}, la Región Metropolitana tendría el ${fmtNum(deAnio(DISTRIB).get(13).cuota, 2)} % del total según Distribución, mientras que las cantidades de Conteo implican ${fmtNum(implicita, 2)} %.`;
+  }
+  $('[data-aviso-modelos]').textContent = texto;
 }
 
 // ---------- Detalle de región ----------
@@ -392,8 +407,8 @@ function render(cambioModelo = false, msMapa = 700) {
   lista.classList.toggle('div', m.escala === 'divergente');
   const orden = [...a.valores].sort((p, q) => q[1].v - p[1].v);
   const lin = largo(orden.map(([, x]) => x.v));
-  // En el conteo, cada fila dice también qué parte del total nacional del año es.
-  const total = m.escala === 'divergente' ? 0 : orden.reduce((s, [, x]) => s + x.v, 0);
+  // En el conteo, cada fila dice también qué parte del total nacional del año es, salvo en la proyección.
+  const total = m.escala === 'divergente' || a.origen === 'proyeccion' ? 0 : orden.reduce((s, [, x]) => s + x.v, 0);
   const alto = innerWidth <= 720 ? 56 : 40;
   orden.forEach(([c, x], k) => {
     const li = filas.get(c), b = li.firstElementChild, cero = esCero(m, x.v);
@@ -410,8 +425,8 @@ function render(cambioModelo = false, msMapa = 700) {
     b.querySelector('.fila-pct').textContent = pct;
     b.setAttribute('aria-label', `${k + 1}. ${NOMBRE[c]}: ${fmt(m, x.v)}${pct ? `, ${pct} del total` : ''}`);
   });
-  $('[data-ranking-nota]').textContent = `${m.unidad === 'pp' ? 'Puntos porcentuales' : 'Personas y parte del total'} · ${a.anio}`;
-  kpis(); detalle(); guardarURL();
+  $('[data-ranking-nota]').textContent = `${m.unidad === 'pp' ? 'Puntos porcentuales' : total ? 'Personas y parte del total' : 'Personas'} · ${a.anio}`;
+  kpis(); avisoModelos(); detalle(); guardarURL();
 }
 
 addEventListener('keydown', (e) => {

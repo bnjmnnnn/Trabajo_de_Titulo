@@ -161,6 +161,7 @@
         </div>
 
         <p class="pregunta body-2" data-pregunta></p>
+        <p class="aviso tarjeta body-6"><i data-icon="info" aria-hidden="true"></i><span><span data-aviso-modelos></span> <a href="#proyeccion">Ver supuestos y escenarios</a></span></p>
 
         <div class="explorar-grilla">
           <div class="mapa-tarjeta tarjeta">
@@ -249,7 +250,7 @@
               <span class="paso-num title-5">Paso 3</span>
               <i data-icon="trend-up"></i>
               <h3 class="heading-6">Prueba y proyección</h3>
-              <p class="body-6 tenue">Cada corte entrena con años anteriores al año de prueba. Después, ambos modelos generan escenarios de 2024 a 2028 con las condiciones promedio de 2021 a 2023.</p>
+              <p class="body-6 tenue">Cada corte entrena con años anteriores al año de prueba. Después, cada modelo proyecta por separado de 2024 a 2028 con las condiciones promedio de 2021 a 2023.</p>
             </li>
           </ol>
         </section>
@@ -310,9 +311,10 @@
         <details id="proyeccion">
           <summary class="title-2">Supuestos y escenarios a 2028<i data-icon="caret-right" aria-hidden="true"></i></summary>
           <div class="metodologia-texto body-3 tenue">
-            <p><strong>Cómo se construye.</strong> Se reentrena con las 48 filas de 2021–2023. Desde los datos observados de 2022 y 2023, según el rezago, se actualiza el conteo o la participación de forma recursiva. Las demás entradas se mantienen en su promedio regional de 2021 a 2023. Los dos escenarios se estiman por separado. Las participaciones proyectadas por Gradient Boosting se obtienen de cambios directos por región y pueden sumar ligeramente por encima o por debajo de 100 %.</p>
+            <p><strong>Cómo se construye.</strong> Se reentrena con las 48 filas de 2021–2023. Desde los datos observados de 2022 y 2023, según el rezago, se actualiza el conteo o la participación de forma recursiva. Las demás entradas se mantienen en su promedio regional de 2021 a 2023. Las participaciones proyectadas por Gradient Boosting se normalizan para que las 16 regiones sumen 100 %.</p>
+            <p><strong>Por qué hay dos cuotas para 2028.</strong> Los dos modelos se ajustan por separado y no forman un pronóstico único. Según Distribución, la Región Metropolitana tendría el 58,15 % del total en 2028, mientras que las cantidades de Conteo implican 52,48 %. Al comparar ambas cuotas con el registro de 2023, las de Distribución tuvieron menor error a uno y dos años. Por eso las personas se leen en Conteo y las cuotas, en Distribución. Esa comparación usa un solo año final y no valida las cifras de 2028.</p>
             <p><strong>Cuánto cambian los resultados.</strong> En 2028, la tendencia log-lineal de 2020–2023 dio 2,44 millones de personas. El Random Forest con condiciones promedio da 3,18 millones en el atlas, y con las condiciones de 2023 el ejercicio del informe dio 4,58 millones. Son tres ejemplos de sensibilidad a los supuestos. Su dispersión expresa diferencias entre escenarios y carece de interpretación probabilística.</p>
-            <p><strong>Qué aporta la retrospectiva.</strong> Al proyectar 2023 desde 2021, el Random Forest con condiciones promedio tuvo un RMSE regional de 9.588 personas frente a 8.053 de una regla de crecimiento histórico. La mejora frente a persistencia en la prueba de conteo a un año ofrece evidencia para ese corte. Las cifras a 2028 se leen como escenarios condicionados.</p>
+            <p><strong>Qué aporta la retrospectiva.</strong> Al proyectar 2022 y 2023 desde 2021, el Random Forest con condiciones promedio tuvo un RMSE regional de 9.588 personas frente a 8.053 de una regla de crecimiento histórico, con los errores de los dos años juntos. La mejora frente a persistencia en la prueba de conteo a un año ofrece evidencia para ese corte. Las cifras a 2028 se leen como escenarios condicionados.</p>
           </div>
         </details>
       </div>
@@ -342,7 +344,7 @@
         </details>
         <details>
           <summary class="title-2">¿Cómo se debe citar la cifra de 2028?<i data-icon="caret-right" aria-hidden="true"></i></summary>
-          <p class="body-3 tenue">Como un escenario del Trabajo de Título con las condiciones promedio de 2021 a 2023. Al citarlo, conviene indicar el modelo, el territorio y el año.</p>
+          <p class="body-3 tenue">Como un escenario del Trabajo de Título con las condiciones promedio de 2021 a 2023. Las personas se citan del modelo Conteo y las cuotas, del modelo Distribución. Conviene indicar siempre el modelo, el territorio y el año.</p>
         </details>
         <details>
           <summary class="title-2">¿Qué respaldo tiene la proyección de distribución?<i data-icon="caret-right" aria-hidden="true"></i></summary>
